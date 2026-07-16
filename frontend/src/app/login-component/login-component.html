@@ -1,0 +1,39 @@
+<b>Ulogujte se</b>
+<hr />
+<a routerLink="/register">Registracija</a>
+<form>
+    <table>
+        <tr>
+            <td>Korisnicko ime:</td>
+            <td>
+                <input type='text' name='kor_ime' [(ngModel)]='username'>
+            </td>
+        </tr>
+        <tr>
+            <td>Lozinka:</td>
+            <td>
+                <input type='password' name='lozinka' [(ngModel)]='password'>
+            </td>
+        </tr>
+        <tr>
+            <td>Tip:</td>
+            <td>
+                <select name="tip" [(ngModel)]='type'>
+                    <option value="athlete">Sportista</option>
+                    <option value="employee">Radnik</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a routerLink="/forgot-password">Zaboravljena lozinka</a>
+            </td>
+        </tr>
+        <tr>
+            <td colspan='2'>
+                <input type='button' value='Prijava' (click)='login()'>
+            </td>
+        </tr>
+    </table>
+</form>
+<span class='greska'>{{msg}}</span>

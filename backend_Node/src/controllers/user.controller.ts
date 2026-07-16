@@ -1,0 +1,61 @@
+import * as express from "express";
+import UserModel from "../models/user";
+
+export class UserController {
+  login = (req: express.Request, res: express.Response) => {
+    let username = req.body.username;
+    let password = req.body.password;
+    let type = req.body.type;
+
+    console.log("username", username, "password", password, "type", type);
+
+    //TODO : mora da se trazi da je polje approved true,da ga je admin odobrio
+
+    UserModel.findOne({ username: username, password: password, type: type})
+      .then((user) => {
+        console.log("user", user);
+        res.json(user);
+      })
+      .catch((err) => console.log(err));
+  };
+
+  getUser = (req: express.Request, res: express.Response) => {
+    let username = req.body.username;
+
+    UserModel.findOne({ username: username})
+      .then((user) => {
+        res.json(user);
+      })
+      .catch((err) => console.log(err));
+  };
+
+  getUserByEmail = (req: express.Request, res: express.Response) => {
+    let email = req.body.email;
+
+    UserModel.findOne({ email: email})
+      .then((user) => {
+        res.json(user);
+      })
+      .catch((err) => console.log(err));
+  };
+
+  register = (req: express.Request, res: express.Response) => {
+
+    // TODO : ovo nije odmah registracija, nego ima status neodobren, pa admin treba da odobri registraciju
+    let user = req.body;
+    user.approved = false;
+
+    UserModel.insertOne(user).then((ok)=>res.json("Success")).catch((err)=>{
+      console.log(err)
+      res.json("ERROR")
+    })
+
+
+  }
+
+  updateUser = (req: express.Request, res: express.Response) => {
+    let user = req.body;
+    UserModel.updateOne({username: user.username}, user).then((ok)=>res.json("Success")).catch((err)=>{console.log(err); res.json("ERROR")})
+
+  }
+}

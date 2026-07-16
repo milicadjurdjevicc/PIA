@@ -1,0 +1,40 @@
+<b>Registrujte se</b>
+<hr />
+<a routerLink="/login">Prijava</a>
+<form>
+    Korisnicko ime: <input type='text' name='kor_ime' [(ngModel)]='user.username'> <br>
+    Lozinka: <input type='password' name='lozinka' [(ngModel)]='user.password'> <br>
+    Ime: <input type='text' name='ime' [(ngModel)]='user.name'> <br>
+    Prezime: <input type='text' name='prezime' [(ngModel)]='user.lastname'> <br>
+    Email: <input type='text' name='email' [(ngModel)]='user.email'> <br>
+    Kontakt telefon: <input type='text' name='telefon' [(ngModel)]='user.phone'> <br>
+    Slika: <input type='text' name='slika' [(ngModel)]='user.image'> <br>
+    Tip: 
+    <select name="tip" [(ngModel)]='user.type'>
+        <option value="athlete">Sportista</option>
+        <option value="employee">Radnik</option> 
+    </select> <br>
+
+    Sportovi:
+    <select multiple size="8">
+        @for (sport of sports; track $index) {
+            <option [value]="sport" (click)="selectSport(sport)">{{ sport }}</option>
+        }
+    </select>  
+    Odabrani sportovi: 
+     @for (sport of selectedSports; track sport) {
+        {{ sport }}
+    }<br>
+
+    @if (user.type == "employee"){
+        <!-- TODO podaci o objektu -->
+        Naziv sportskog objekta: <input type='text' name='naziv' > <br>
+        Adresa sedista: <input type='text' name='adresa' > <br>
+        Maticni broj: <input type='text' name='maticni' > <br>
+        PIB: <input type='text' name='pib' > <br>
+    }
+
+    <input type='button' value='Registracija' (click)='register()'>
+
+</form>
+<span class='greska'>{{msg}}</span>
