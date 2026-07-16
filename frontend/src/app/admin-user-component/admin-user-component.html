@@ -1,0 +1,27 @@
+<p>admin-user-component works!</p>
+
+<a routerLink="/login" (click)="logout()">Logout</a>
+
+
+Unapproved users:
+@for (user of unapproved_users; track user.username) {
+    <div>
+        <p>{{user.username}} - {{user.email}} - {{user.type}}</p>
+        <button (click)='approveUser(user.username)'>Odobri</button>
+        <button (click)='rejectUser(user.username)'>Odbij</button>
+        <button (click)='updateUser(user.username)'>Izmeni</button>
+        <hr>
+    </div>
+}
+
+<hr>
+
+Approved users:
+@for (user of approved_users; track user.username) {
+    <div>
+        <p>{{user.username}} - {{user.email}} - {{user.type}}</p>
+        <button (click)='updateUser(user.username)'>Izmeni</button>
+        <button (click)='rejectUser(user.username)'>Obrisi</button>
+        <hr>
+    </div>
+}

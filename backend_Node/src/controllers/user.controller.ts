@@ -22,8 +22,11 @@ export class UserController {
   getUser = (req: express.Request, res: express.Response) => {
     let username = req.body.username;
 
+    console.log(username);
+
     UserModel.findOne({ username: username})
       .then((user) => {
+        console.log("user", user);
         res.json(user);
       })
       .catch((err) => console.log(err));
@@ -41,7 +44,6 @@ export class UserController {
 
   register = (req: express.Request, res: express.Response) => {
 
-    // TODO : ovo nije odmah registracija, nego ima status neodobren, pa admin treba da odobri registraciju
     let user = req.body;
     user.approved = false;
 
@@ -58,4 +60,18 @@ export class UserController {
     UserModel.updateOne({username: user.username}, user).then((ok)=>res.json("Success")).catch((err)=>{console.log(err); res.json("ERROR")})
 
   }
+
+  getUnapprovedUsers = (req: express.Request, res: express.Response) => {
+    UserModel.find({approved: false}).then((users)=>res.json(users)).catch((err)=>{console.log(err); res.json("ERROR")})  
+  }
+
+  approveUser = (req: express.Request, res: express.Response) => {
+    let username = req.body.username;
+    UserModel.updateOne({username: username}, {approved: true}).then((ok)=>res.json("Success")).catch((err)=>{console.log(err); res.json("ERROR")})
+  }
+
+  getApprovedUsers = (req: express.Request, res: express.Response) => {
+    UserModel.find({approved: true}).then((users)=>res.json(users)).catch((err)=>{console.log(err); res.json("ERROR")}) 
+  }
+
 }

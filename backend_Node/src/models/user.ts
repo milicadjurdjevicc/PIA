@@ -19,35 +19,23 @@ let User = new Schema({
     type: String,
   },
   type: {
-    type: String, //member/admin/manager
+    type: String, //athlete/ employee/ admin
   },
-  contact:{
+  phone:{
     type: String, 
   }, 
-  picture:{
+  image:{
     type: String, //ovde mozda nece ostati string
   },
-  status:{
-    type: String, //pending/approved
+  approved:{
+    type: Boolean, //da li je admin odobrio registraciju
   },
-  penalties:{
-    type: [], //lista koja ima ime/id prostora i broj penala za svaki (ako ga nema u listi znaci da je 0)
-  },
-  reservations:{
-    type: [], 
-    /*
+  sport_object:{
     
-    prostor
-    soba
-    termin_od
-    termin_do
-    status -> potvrdjen/odjavljen/nista jos
-    
-    */
   },
-  firm:{
-    type:String,
-  },
+  favorite_sports:{
+    type: [String],
+  }
 });
 
 export default mongoose.model("UserModel", User, "users");

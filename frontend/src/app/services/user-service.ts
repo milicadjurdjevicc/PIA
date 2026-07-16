@@ -22,6 +22,7 @@ export class UserService {
   }
 
   getUserByUsername(username: string) {
+    console.log(username)
     const data = {
       username: username
     };
@@ -41,5 +42,20 @@ export class UserService {
 
   updateUser(user: User) {
     return this.http.put<string>(`${this.uri}/updateUser`, user);
+  }
+
+  getUnapprovedUsers() {
+    return this.http.get<User[]>(`${this.uri}/getUnapprovedUsers`);
+  }
+
+  getApprovedUsers() {
+    return this.http.get<User[]>(`${this.uri}/getApprovedUsers`);
+  }
+
+  approveUser(username: string) {
+    const data = {
+      username: username
+    };
+    return this.http.put<string>(`${this.uri}/approveUser`, data);
   }
 }

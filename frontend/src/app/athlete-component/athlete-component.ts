@@ -13,11 +13,12 @@ export class AthleteComponent implements OnInit {
   user: User | null= null;
 
   ngOnInit(): void {
-    this.user = JSON.parse(localStorage.getItem('ulogovan') || 'null');
+    this.user = JSON.parse(localStorage.getItem('user') || 'null');
+    console.log(this.user?.image)
   }
 
   logout(){
-    localStorage.removeItem('ulogovan');
+    localStorage.removeItem('user');
     this.user = null;
   }
 

@@ -1,0 +1,8 @@
+<b>Ulogujte se</b>
+<hr />
+    Korisnicko ime: <input type='text' name='kor_ime' [(ngModel)]='username'> <br>
+    Lozinka:<input type='password' name='lozinka' [(ngModel)]='password'> <br>
+
+    <input type='button' value='Prijava' (click)='login()'>
+
+<span class='greska'>{{msg}}</span>

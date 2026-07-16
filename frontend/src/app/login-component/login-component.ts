@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { UserService } from '../services/user-service';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -9,9 +9,14 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './login-component.html',
   styleUrl: './login-component.css',
 })
-export class LoginComponent {
-private userService = inject(UserService)
+
+export class LoginComponent implements OnInit{
+  private userService = inject(UserService)
   private router = inject(Router)
+
+  ngOnInit(): void {
+    localStorage.removeItem("user");
+  }
 
   username: string = "";
   password: string = "";
@@ -28,7 +33,7 @@ private userService = inject(UserService)
         if (user.type == this.type) {
 
           this.msg = '';
-          localStorage.setItem('ulogovan', JSON.stringify(user));
+          localStorage.setItem('user', JSON.stringify(user));
           if (user.type== "athlete") {
             this.router.navigate(['athlete']);
           }

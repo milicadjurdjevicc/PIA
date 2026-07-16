@@ -8,7 +8,23 @@
     Prezime: <input type='text' name='prezime' [(ngModel)]='user.lastname'> <br>
     Email: <input type='text' name='email' [(ngModel)]='user.email'> <br>
     Kontakt telefon: <input type='text' name='telefon' [(ngModel)]='user.phone'> <br>
-    Slika: <input type='text' name='slika' [(ngModel)]='user.image'> <br>
+    Slika: 
+
+    @if (!avatar){
+        <input type="file" accept="image/*" (change)="imageSelected($event)"> <br>
+
+        @if (imagePreview) {
+            <img [src]="imagePreview" width="200"> <br>
+        }
+    }
+
+    @else{
+        <img [src]="avatarUrl" width="200"> <br>
+        <button (click) = "cancel_avatar()">Otkazi</button>
+    }
+
+    <button (click) = "generate_avatar()">Generisi avatar</button> <br>
+
     Tip: 
     <select name="tip" [(ngModel)]='user.type'>
         <option value="athlete">Sportista</option>
