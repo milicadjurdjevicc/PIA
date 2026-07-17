@@ -1,12 +1,15 @@
-import { SportObject } from "./sportobject"
+import { Facility } from "./facility"
+import { Trainer } from "./trainer"
 import { User } from "./user"
 
 export class Reservation {
   user: User | null = null
-  sport_object: SportObject | null = null
-  date = ""
-  time = ""
-  duration = 0
+  facility: Facility | null = null
+  date = new Date()
+  duration = 0 //u satima
   sport = ""
-  approved = false
+  status = "" //pending, cancelled, approved, denied
+  court = 0 //id
+  type = "" //reservation/ training
+  trainer: Trainer | null = null
 }

@@ -1,4 +1,4 @@
-import { SportObject } from "./sportobject"
+import { Sport } from "./sport"
 
 export class User{
   name = ""
@@ -9,6 +9,6 @@ export class User{
   type = ""
   phone= ""
   image = ""
-  sport_object: SportObject | null = null
-  favorite_sports: string[] = []
+  favorite_sports: Sport[] = []
+  approved = false
 }

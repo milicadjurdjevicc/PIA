@@ -25,13 +25,10 @@ let User = new Schema({
     type: String, 
   }, 
   image:{
-    type: String, //ovde mozda nece ostati string
+    type: String, 
   },
   approved:{
     type: Boolean, //da li je admin odobrio registraciju
-  },
-  sport_object:{
-    
   },
   favorite_sports:{
     type: [String],
