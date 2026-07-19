@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
+import UserModel from "./user";
 
 const Schema = mongoose.Schema;
 
 let Applicant = new Schema({
-  user: { type: Schema.Types.ObjectId, ref: "UserModel" },
+  user: String, //username
   confirmed: { type: Boolean, default: false }
 });
 

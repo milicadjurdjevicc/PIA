@@ -1,6 +1,5 @@
 import express from "express";
 import { UserController } from "../controllers/user.controller";
-import user from "../models/user";
 const userRouter = express.Router();
 
 userRouter

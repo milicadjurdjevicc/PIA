@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-import user from "./user";
+import UserModel from "../models/user";
+import user from "../models/user";
 
 const Schema = mongoose.Schema;
 
@@ -17,10 +18,10 @@ let Facility = new Schema({
         type: String
     },
     employee1:{
-        type: user
+        type: String //username
     },
     employee2:{
-        type: user
+        type: String //username
     },
     city:{
         type: String
@@ -29,7 +30,7 @@ let Facility = new Schema({
         type:String
     },
     working_hours:{
-        type: Array<Number>
+        type: Array
     },
     allowed_penalties:{
         type:Number

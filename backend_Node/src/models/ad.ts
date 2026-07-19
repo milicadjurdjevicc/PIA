@@ -3,12 +3,12 @@ import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 let Ad = new Schema({
-  owner: { type: Schema.Types.ObjectId, ref: "UserModel" },
-  sport: { type: Schema.Types.ObjectId, ref: "SportModel" },
-  city: { type: String },
+  owner: String, //username 
+  sport: String,
+  city: String,
   date: { type: Date, default: Date.now },
   remaining_number: { type: Number },
-  applicants: [{ type: Schema.Types.ObjectId, ref: "ApplicantModel" }],
+  applicants: Array,
   active: { type: Boolean, default: true }
 });
 

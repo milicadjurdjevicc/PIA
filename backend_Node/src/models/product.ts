@@ -1,15 +1,16 @@
 import mongoose from "mongoose";
 
+
 const Schema = mongoose.Schema;
 
 let Product = new Schema({
   id: { type: Number },
   name: { type: String },
   price: { type: Number },
-  sport: { type: Schema.Types.ObjectId, ref: "SportModel" },
+  sport: String,
   picture: { type: String },
   availability: { type: Number },
-  facility: { type: Schema.Types.ObjectId, ref: "FacilityModel" }
+  facility:String //pib
 });
 
 export default mongoose.model("ProductModel", Product, "products");

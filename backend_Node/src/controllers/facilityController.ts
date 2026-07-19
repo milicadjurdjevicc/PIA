@@ -1,0 +1,56 @@
+import * as express from "express";
+import FacilitytModel from "../models/facility";
+
+
+export class facilityController{
+
+    //getAll vraca samo odobrene
+    getAll = (req: express.Request, res: express.Response) => {
+        FacilitytModel.find({approved: true}).then(
+            (ok) => res.json(ok)
+        ).catch((err)=>{
+            console.log(err)
+            res.json(null)
+        })
+    }
+
+    getUnapproved = (req: express.Request, res: express.Response) => {
+        FacilitytModel.find({approved: false}).then(
+            (ok) => res.json(ok)
+        ).catch((err)=>{
+            console.log(err)
+            res.json(null)
+        })
+    }
+
+    update = (req: express.Request, res: express.Response) => {
+        let facility = req.body
+        FacilitytModel.updateOne({pib: facility.pib}, facility).then(
+            (ok) => res.json("Success")
+        ).catch((err)=>{
+            console.log(err)
+            res.json("Failure")
+        })
+    }
+
+    //provera da li postoji
+    existing = (req: express.Request, res: express.Response) => {
+        let pib = req.body.pib
+        FacilitytModel.findOne({pib: pib}).then((ok)=>{
+            res.json(ok)
+        }).catch((err)=>{
+            console.log(err)
+            res.json(null)
+        })
+    }
+
+    insert = (req: express.Request, res: express.Response) => {
+        let facility = req.body
+        FacilitytModel.insertOne(facility).then((ok)=>res.json("Success")).catch((err)=>{
+            console.log(err)
+            res.json("ERROR")
+        })
+    }
+
+
+}

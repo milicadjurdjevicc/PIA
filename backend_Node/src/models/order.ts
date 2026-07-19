@@ -3,9 +3,9 @@ import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 let Order = new Schema({
-  user: { type: Schema.Types.ObjectId, ref: "UserModel" },
+  user: String, //username
   status: { type: String },
-  items: [{ type: Schema.Types.ObjectId, ref: "ItemModel" }]
+  items: Array //array of itemID
 });
 
 export default mongoose.model("OrderModel", Order, "orders");

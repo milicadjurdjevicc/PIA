@@ -1,1 +1,51 @@
 <p>admin-sport-component works!</p>
+
+<a routerLink="/login" (click)="logout()">Logout</a> | 
+<a routerLink="/admin-user">Korisnici</a> | 
+<a routerLink="/admin-object">Objekti</a> | 
+<a routerLink="/admin-sports">Sportovi i treneri</a>
+
+<hr>
+
+DODAVANJE SPORTOVA <br>
+
+<!-- izlistaj sve sportove pa dodaj jedno tekstualno polje i dugme da se doda -->
+@for (sport of sports; track sport){
+    {{sport}} <br>
+}
+<input type="text" [(ngModel)] = new_sport> <button (click) = "add_sport()">DODAJ</button>
+
+<hr>
+
+RAD SA TRENERIMA
+
+<!-- ponovo izlistaj sve trenere, imaj na istom mestu menjanje ocene i dugme za aktivaciju/ deaktivaciju -->
+ @for(trainer of trainers; track trainer.name){
+    {{trainer}} <br> 
+    <button (click) = "edit_trainer(trainer)">IZMENI</button> 
+
+
+ }
+
+ <hr><br><br>
+
+ UBACIVANJE NOVOG TRENERA <br>
+
+Ime: <input type="text"> <br>
+PIB objekta <input type = "text"><br>
+cena: <input type="number"><br>
+ocena: <input type="number"><br>
+Specijalizacija:
+<select multiple size="8">
+    @for (sport of sports; track $index) {
+        <option [value]="sport" (click)="selectSport(sport)">{{ sport }}</option>
+    }
+</select>  
+Odabrani sportovi: 
+    @for (sport of new_trainer.specialization; track sport) {
+    {{ sport }}
+}<br>
+
+<button (click) = "insert_trainer()">SACUVAJ</button>
+
+

@@ -4,8 +4,8 @@ const Schema = mongoose.Schema;
 
 let Trainer = new Schema({
   name: { type: String },
-  specialization: [{ type: Schema.Types.ObjectId, ref: "SportModel" }],
-  facility: { type: Schema.Types.ObjectId, ref: "FacilityModel" },
+  specialization: Array, //array of sport names
+  facility: String, //pib
   price: { type: Number },
   grade: { type: Number },
   active: { type: Boolean, default: true }

@@ -1,3 +1,5 @@
+import { Facility } from "./facility"
+
 export class Resource{
     open = true
     type = "" //court, hall, arena

@@ -9,6 +9,6 @@ export class User{
   type = ""
   phone= ""
   image = ""
-  favorite_sports: Sport[] = []
+  favorite_sports: String[] = []
   approved = false
 }

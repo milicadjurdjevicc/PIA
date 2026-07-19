@@ -4,6 +4,7 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { User } from '../models/user';
 import { firstValueFrom } from 'rxjs';
+import { SportTrainerService } from '../services/sport-trainer-service';
 
 @Component({
   selector: 'app-registration-component',
@@ -11,23 +12,34 @@ import { firstValueFrom } from 'rxjs';
   templateUrl: './registration-component.html',
   styleUrl: './registration-component.css',
 })
-export class RegistrationComponent implements OnInit{
 
-  ngOnInit(): void {
-    localStorage.removeItem("user");
-  }
+
+
+export class RegistrationComponent implements OnInit{
 
   msg: string = "";
   user: User = new User();
 
   userService = inject(UserService)
+  stService = inject(SportTrainerService)
 
-  sports = ["kosarka", "fudbal", "tenis", "plivanje", "trcanje", "odbojka", "rukomet", "gimnastika", "atletika"];
+  //"kosarka", "fudbal", "tenis", "plivanje", "trcanje", "odbojka", "rukomet", "gimnastika", "atletika"
+  sports: string[] = [];
 
   selectedFile: File | null = null;
   imagePreview: string | null = null;
   avatar = false;
   avatarUrl = `https://api.dicebear.com/9.x/avataaars/svg?seed=${this.user.username}`;
+
+  
+  ngOnInit(): void {
+    localStorage.removeItem("user");
+    this.stService.getSports().subscribe((sports)=>{
+      for (let s of sports){
+        this.sports.push(s.name)
+      }
+    })
+  }
 
   imageSelected(event: Event) {
     const input = event.target as HTMLInputElement;

@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 let Comment = new Schema({
-  username: { type: String },
+  user: String, //username
   text: { type: String }
 });
 
