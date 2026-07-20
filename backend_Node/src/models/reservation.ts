@@ -11,7 +11,7 @@ let Reservation = new Schema({
   status: String,
   court: Number, //id
   type: String,
-  trainer: String //trainerID
+  trainer: String //trainerName
 });
 
 export default mongoose.model("ReservationModel", Reservation, "reservations");

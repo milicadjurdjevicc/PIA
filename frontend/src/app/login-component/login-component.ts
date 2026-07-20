@@ -34,10 +34,10 @@ export class LoginComponent implements OnInit{
       this.msg = '';
       localStorage.setItem('user', JSON.stringify(user));
       if (user.type== "athlete") {
-        this.router.navigate(['athlete']);
+        this.router.navigate(['/profile']);
       }
       else {
-        this.router.navigate(['employee']);
+        this.router.navigate(['/profile']);
       }
     }
     else {

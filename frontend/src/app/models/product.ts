@@ -8,5 +8,4 @@ export class Product{
     sport: Sport | null =null
     picture = ""
     availability = 0
-    facility: Facility | null = null
 }

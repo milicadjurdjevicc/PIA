@@ -1,13 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { User } from '../models/user';
-import { Router, RouterLink } from '@angular/router';
+import { Router} from '@angular/router';
 import { Facility } from '../models/facility';
 import { firstValueFrom } from 'rxjs';
 import { FacilityService } from '../services/facility-service';
 
 @Component({
   selector: 'app-admin-object-component',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './admin-object-component.html',
   styleUrl: './admin-object-component.css',
 })

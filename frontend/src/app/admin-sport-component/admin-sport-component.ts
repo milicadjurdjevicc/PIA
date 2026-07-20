@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { User } from '../models/user';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Trainer } from '../models/trainer';
 import { Sport } from '../models/sport';
 import { SportTrainerService } from '../services/sport-trainer-service';
@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-admin-sport-component',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule],
   templateUrl: './admin-sport-component.html',
   styleUrl: './admin-sport-component.css',
 })

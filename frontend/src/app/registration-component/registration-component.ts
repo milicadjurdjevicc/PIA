@@ -1,16 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { UserService } from '../services/user-service';
-import { FormsModule, NgModel } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { User } from '../models/user';
-import { firstValueFrom } from 'rxjs';
+import { first, firstValueFrom } from 'rxjs';
 import { SportTrainerService } from '../services/sport-trainer-service';
 import { Facility } from '../models/facility';
 import { FacilityService } from '../services/facility-service';
 
 @Component({
   selector: 'app-registration-component',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule],
   templateUrl: './registration-component.html',
   styleUrl: './registration-component.css',
 })
@@ -178,17 +177,30 @@ export class RegistrationComponent implements OnInit{
           this.msg = "Uneti podaci nisu dobri za objekat koji vec postoji sa zadatim PIB-om"
           return
         }
-        if (facility.employee2){
-          this.msg = "Ovaj objekat vec ima dva zaposlena"
-          return
+        if (facility.employee1){
+          if (facility.employee2){
+            this.msg = "Ovaj objekat vec ima dva zaposlena"
+            return
+          }
+          facility.employee2 = this.user.username
+          facility = await firstValueFrom(this.facilityService.update(facility));
         }
-        facility.employee2 = this.user.username
-        facility = await firstValueFrom(this.facilityService.update(facility));
+        else{
+          facility.employee1 = this.user.username
+          facility = await firstValueFrom(this.facilityService.update(facility));
+        }
+        
       }
 
       //ako ne postoji, ovako se pravi
       else{
-        let facility = await firstValueFrom(this.facilityService.insert(this.object, this.user));
+        //prvo proveri da li je maticni broj jedinstven
+        let facility = await firstValueFrom(this.facilityService.getByMB(this.object.mb));
+        if (facility){
+          this.msg = "Maticni broj firme mora biti jedinstven"
+          return
+        }
+        facility = await firstValueFrom(this.facilityService.insert(this.object, this.user));
       }
 
     }
@@ -196,6 +208,7 @@ export class RegistrationComponent implements OnInit{
     let r = await firstValueFrom(this.userService.register(this.user))
     if (r === "Success") {
       this.msg = "Uspesno ste se registrovali"
+      this.selected_sports = []
       this.user = new User()
     }
     else {

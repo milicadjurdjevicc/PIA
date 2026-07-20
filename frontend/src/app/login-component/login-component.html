@@ -1,13 +1,13 @@
-<b>Ulogujte se</b>
-<hr />
-<a routerLink="/register">Registracija</a>
+
+<a routerLink="/register">Registracija</a> <br>
+<hr>
 Korisnicko ime:<input type='text' name='kor_ime' [(ngModel)]='username'> <br>
 Lozinka: <input type='password' name='lozinka' [(ngModel)]='password'> <br>
 Tip: <select name="tip" [(ngModel)]='type'>
         <option value="athlete">Sportista</option>
         <option value="employee">Radnik</option>
     </select> <br>
-<a routerLink="/forgot-password">Zaboravljena lozinka</a>
+<a routerLink="/forgot-password">Zaboravljena lozinka</a><br>
 <input type='button' value='Prijava' (click)='login()'>
 
 <span class='greska'>{{msg}}</span>

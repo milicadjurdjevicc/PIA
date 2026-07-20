@@ -1,13 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { User } from '../models/user';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { UserService } from '../services/user-service';
 import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-admin-user-component',
-  imports: [RouterLink, FormsModule],
+  imports: [FormsModule],
   templateUrl: './admin-user-component.html',
   styleUrl: './admin-user-component.css',
 })

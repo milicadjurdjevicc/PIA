@@ -9,8 +9,7 @@ let Product = new Schema({
   price: Number,
   sport: String,
   picture: String,
-  availability: Number,
-  facility: Number //pib
+  availability: Number
 });
 
 export default mongoose.model("ProductModel", Product, "products");

@@ -1,0 +1,26 @@
+
+@if (user && user.type == "athlete"){
+    <a routerLink="/login" (click)="logout()">Logout</a> | 
+    <a routerLink = "/profile">Profil</a> | 
+    <a routerLink = "/">Pocetna</a> |
+    <a routerLink = "/ads">Oglasi</a> | 
+    <a routerLink = "/shop">Katalog</a> |
+    <a routerLink = "/training">Trening</a> <br>
+}
+@else if (user && user.type == "employee"){
+    <a routerLink="/login" (click)="logout()">Logout</a> | 
+    <a routerLink = "/profile">Profil</a> |
+    <a routerLink = "/objects">Objekti </a> |
+    <a routerLink = "/shop">Katalog</a> <br>
+}
+@else if (user && user.type == "admin"){
+    <a routerLink="/login" (click)="logout()">Logout</a> | 
+    <a routerLink="/admin-user">Korisnici</a> | 
+    <a routerLink="/admin-object">Objekti</a> | 
+    <a routerLink="/admin-sports">Sportovi i treneri</a>
+}
+@else{
+    <a routerLink = "/login" >Login</a> <br>
+}
+
+<hr>

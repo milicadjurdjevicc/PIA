@@ -9,7 +9,8 @@ let Resource = new Schema({
   description: String,
   capacity: Number,
   name: String,
-  id: Number
+  id: Number,
+  facility: Number //pib
 });
 
 export default mongoose.model("ResourceModel", Resource, "resources");

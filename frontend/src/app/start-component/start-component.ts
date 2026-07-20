@@ -1,5 +1,4 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { UserService } from '../services/user-service';
 import { Facility } from '../models/facility';
 import { User } from '../models/user';
@@ -8,7 +7,7 @@ import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-start-component',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './start-component.html',
   styleUrl: './start-component.css',
 })

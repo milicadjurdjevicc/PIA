@@ -1,2 +1,5 @@
 <h3>Welcome, {{title}}</h3>
+@if (router.url !== '/login' && router.url !=='/admin-login' && router.url) {
+    <app-header-component></app-header-component>
+}
 <router-outlet></router-outlet>

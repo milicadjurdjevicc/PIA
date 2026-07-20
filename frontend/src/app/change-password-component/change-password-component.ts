@@ -2,12 +2,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { User } from '../models/user';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../services/user-service';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-change-password-component',
-  imports: [FormsModule,RouterLink],
+  imports: [FormsModule],
   templateUrl: './change-password-component.html',
   styleUrl: './change-password-component.css',
 })
@@ -43,6 +43,11 @@ export class ChangePasswordComponent implements OnInit {
 
     this.check_timestamp();
     this.user = JSON.parse(localStorage.getItem("forgottenPasswordUser") || "null");
+
+    let user = JSON.parse(localStorage.getItem("user") || "null");
+    if (user){
+      this.router.navigate(["/"])
+    }
     
   }
 

@@ -1,6 +1,6 @@
 import * as express from "express";
 import FacilitytModel from "../models/facility";
-
+import ResourcetModel from "../models/resource";
 
 export class facilityController{
 
@@ -51,11 +51,38 @@ export class facilityController{
         facility.employee1 = req.body.user.username
 
         //TODO mora da se napravi i jedan teren koji je obavezan 
+
+        let resource = {
+            open: true,
+            type: "court",
+            hour_price: 1000,
+            description: "otvoreni teren sa kapacitetom za 4 osobe",
+            capacity: 4,
+            id: 1,
+            name: "court_1",
+            facility: facility.pib
+        }
+
         console.log(facility)
         FacilitytModel.insertOne(facility).then((ok)=>res.json("Success")).catch((err)=>{
             console.log(err)
             res.json("ERROR")
         })
+
+        ResourcetModel.insertOne(resource).then((ok)=>{}).catch((err)=>{
+            console.log(err);
+        })
+    }
+
+    getByMB =  (req: express.Request, res: express.Response) =>{
+
+        FacilitytModel.findOne({mb: req.body.mb}).then((ok)=>{
+            res.json(ok)
+        }).catch((err)=>{
+            console.log(err)
+            res.json(null)
+        })
+
     }
 
 

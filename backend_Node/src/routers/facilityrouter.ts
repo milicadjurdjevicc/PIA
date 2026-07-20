@@ -22,5 +22,9 @@ facilityRouter
     .route("/exist")
     .post((req, res) => new facilityController().existing(req, res))
 
+facilityRouter
+    .route("/getByMB")
+    .post((req, res) => new facilityController().getByMB(req, res))
+
 
 export default facilityRouter;

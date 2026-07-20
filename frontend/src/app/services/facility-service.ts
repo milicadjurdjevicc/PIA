@@ -40,4 +40,11 @@ export class FacilityService {
     return this.http.get<Facility[]>(`${this.uri}/getUnapproved`)
   }
 
+  getByMB(mb: String){
+    let data = {
+      mb: mb
+    }
+    return this.http.post<Facility>(`${this.uri}/getByMB`, data)
+  }
+
 }
