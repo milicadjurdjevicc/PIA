@@ -9,7 +9,6 @@
 
 DODAVANJE SPORTOVA <br>
 
-<!-- izlistaj sve sportove pa dodaj jedno tekstualno polje i dugme da se doda -->
 @for (sport of sports; track sport){
     {{sport}} <br>
 }
@@ -17,13 +16,26 @@ DODAVANJE SPORTOVA <br>
 
 <hr>
 
-RAD SA TRENERIMA
+RAD SA TRENERIMA <br>
 
-<!-- ponovo izlistaj sve trenere, imaj na istom mestu menjanje ocene i dugme za aktivaciju/ deaktivaciju -->
  @for(trainer of trainers; track trainer.name){
-    {{trainer}} <br> 
-    <button (click) = "edit_trainer(trainer)">IZMENI</button> 
-
+    
+    @if (trainer == selected_trainer){
+        Ime: {{trainer.name}} <br>
+        PIB objekta: {{trainer.facility}} <br>
+        Ocena: <input type="number" [(ngModel)] = trainer.grade>  | 
+        Cena: <input type = "number" [(ngModel)] = trainer.price> <br>
+        Specijalizacija: {{trainer.specialization}} <br>
+        <button (click) = edit_trainer(trainer)>POTVRDI PROMENE </button> 
+    }
+    @else{
+        <br>{{trainer.name}} | {{trainer.price}} | {{trainer.grade}} 
+        <button (click) = "select_trainer(trainer)">IZMENI</button> 
+    }
+    <button (click) = toggle_active(trainer)>
+        @if (trainer.active){AKTIVIRAJ}
+        @else {DEAKTIVIRAJ}</button>
+    <hr>
 
  }
 
@@ -31,14 +43,14 @@ RAD SA TRENERIMA
 
  UBACIVANJE NOVOG TRENERA <br>
 
-Ime: <input type="text"> <br>
-PIB objekta <input type = "text"><br>
-cena: <input type="number"><br>
-ocena: <input type="number"><br>
+Ime: <input type="text" [(ngModel)] = new_trainer.name> <br>
+PIB objekta <input type = "number" [(ngModel)] = new_trainer_facility_pib><br>
+cena: <input type="number" [(ngModel)] = new_trainer.price><br>
+ocena: <input type="number" [(ngModel)] = new_trainer.grade><br>
 Specijalizacija:
 <select multiple size="8">
     @for (sport of sports; track $index) {
-        <option [value]="sport" (click)="selectSport(sport)">{{ sport }}</option>
+        <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
     }
 </select>  
 Odabrani sportovi: 
@@ -48,4 +60,5 @@ Odabrani sportovi:
 
 <button (click) = "insert_trainer()">SACUVAJ</button>
 
+<div style = "color: orange">{{trainer_msg}}</div>
 

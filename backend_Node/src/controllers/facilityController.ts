@@ -26,7 +26,9 @@ export class facilityController{
     update = (req: express.Request, res: express.Response) => {
         let facility = req.body
         FacilitytModel.updateOne({pib: facility.pib}, facility).then(
-            (ok) => res.json("Success")
+            (ok) => {
+                res.json("Success")
+            }
         ).catch((err)=>{
             console.log(err)
             res.json("Failure")
@@ -45,7 +47,11 @@ export class facilityController{
     }
 
     insert = (req: express.Request, res: express.Response) => {
-        let facility = req.body
+        let facility = req.body.facility
+        facility.employee1 = req.body.user.username
+
+        //TODO mora da se napravi i jedan teren koji je obavezan 
+        console.log(facility)
         FacilitytModel.insertOne(facility).then((ok)=>res.json("Success")).catch((err)=>{
             console.log(err)
             res.json("ERROR")

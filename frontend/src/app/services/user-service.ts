@@ -21,7 +21,7 @@ export class UserService {
     return this.http.post<User>(`${this.uri}/login`, data);
   }
 
-  getUserByUsername(username: string) {
+  get_user_by_username(username: string) {
     console.log(username)
     const data = {
       username: username
@@ -29,7 +29,7 @@ export class UserService {
     return this.http.post<User>(`${this.uri}/getUser`, data);
   }
 
-  getUserByEmail(email: string) {
+  get_user_by_email(email: string) {
     const data = {
       email: email
     };
@@ -40,22 +40,26 @@ export class UserService {
     return this.http.post<string>(`${this.uri}/register`, user);
   }
 
-  updateUser(user: User) {
-    return this.http.put<string>(`${this.uri}/updateUser`, user);
+  update_user(user: User) {
+    return this.http.post<string>(`${this.uri}/updateUser`, user);
   }
 
-  getUnapprovedUsers() {
+  get_unapproved_users() {
     return this.http.get<User[]>(`${this.uri}/getUnapprovedUsers`);
   }
 
-  getApprovedUsers() {
+  get_approved_users() {
     return this.http.get<User[]>(`${this.uri}/getApprovedUsers`);
   }
 
-  approveUser(username: string) {
+  approve_user(username: string) {
     const data = {
       username: username
     };
-    return this.http.put<string>(`${this.uri}/approveUser`, data);
+    return this.http.post<string>(`${this.uri}/approveUser`, data);
+  }
+
+  delete_user(user:User){
+    return this.http.post<string>(`${this.uri}/deleteUser`, user);
   }
 }

@@ -4,12 +4,12 @@ const Schema = mongoose.Schema;
 
 let Resource = new Schema({
   open: { type: Boolean, default: true },
-  type: { type: String },
-  hour_price: { type: Number },
-  description: { type: String },
-  capacity: { type: Number },
-  name: { type: String },
-  id: { type: Number }
+  type: String,
+  hour_price: Number,
+  description: String,
+  capacity: Number,
+  name: String,
+  id: Number
 });
 
 export default mongoose.model("ResourceModel", Resource, "resources");

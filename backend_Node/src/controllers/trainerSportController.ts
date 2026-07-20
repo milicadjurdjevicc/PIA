@@ -15,7 +15,7 @@ export class TrainerSportController{
     getSports = (req: express.Request, res: express.Response) => {
         SportModel.find().then((ok)=>res.json(ok)).catch((err)=>{
             console.log(err)
-            res.json("ERROR")
+            res.json(null)
         })
 
     }
@@ -25,7 +25,7 @@ export class TrainerSportController{
         let trainer = req.body
         TrainerModel.insertOne(trainer).then((ok)=>res.json(ok)).catch((err)=>{
             console.log(err)
-            res.json("ERROR")
+            res.json(null)
         })
 
     }
@@ -35,7 +35,7 @@ export class TrainerSportController{
         let trainer = req.body
         TrainerModel.updateOne({name: trainer.name, facility: trainer.faciity}, trainer).then((ok)=>res.json(ok)).catch((err)=>{
             console.log(err)
-            res.json("ERROR")
+            res.json(null)
         })
 
     }
@@ -44,7 +44,7 @@ export class TrainerSportController{
 
         TrainerModel.find().then((ok)=>res.json(ok)).catch((err)=>{
             console.log(err)
-            res.json("ERROR")
+            res.json(null)
         })
 
     }
@@ -54,7 +54,18 @@ export class TrainerSportController{
 
         TrainerModel.find({active: true}).then((ok)=>res.json(ok)).catch((err)=>{
             console.log(err)
-            res.json("ERROR")
+            res.json(null)
+        })
+
+    }
+
+    existTrainer = (req: express.Request, res: express.Response) => {
+
+        let name = req.body.name
+
+        TrainerModel.findOne({name: name}).then((ok)=>res.json(ok)).catch((err)=>{
+            console.log(err)
+            res.json(null)
         })
 
     }

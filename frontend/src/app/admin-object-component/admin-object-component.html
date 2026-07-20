@@ -4,3 +4,10 @@
 <a routerLink="/admin-user">Korisnici</a> | 
 <a routerLink="/admin-object">Objekti</a> | 
 <a routerLink="/admin-sports">Sportovi i treneri</a>
+
+@for (facility of facilities; track facility.pib){
+    Ime objekta: {{facility.name}} <br>
+    PIB: {{facility.pib}} <br>
+    Maticni broj: {{facility.mb}} <br>
+    <button (click) = approve(facility)>ODOBRI</button>
+}

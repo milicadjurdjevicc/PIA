@@ -21,13 +21,23 @@ export class SportTrainerService {
   }
 
   insertSport(sport: Sport){
-    return this.http.post<String>(`${this.uri}/insertSport`, sport)
+    return this.http.post<string>(`${this.uri}/insertSport`, sport)
   }
 
   insertTrainer(trainer:Trainer){
-    return this.http.post<String>(`${this.uri}/insertTrainer`, trainer)
+    return this.http.post<string>(`${this.uri}/insertTrainer`, trainer)
   }
 
+  editTrainer(trainer: Trainer){
+    return this.http.post<string>(`${this.uri}/updateTrainer`, trainer)
+  }
+
+  existTrainer(name: string){
+    let data = {
+      name: name
+    }
+    return this.http.post<Trainer>(`${this.uri}/existTrainer`, data)
+  }
   
   
 }

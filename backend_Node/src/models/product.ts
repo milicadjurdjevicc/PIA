@@ -4,13 +4,13 @@ import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 let Product = new Schema({
-  id: { type: Number },
-  name: { type: String },
-  price: { type: Number },
+  id: Number,
+  name: String,
+  price: Number,
   sport: String,
-  picture: { type: String },
-  availability: { type: Number },
-  facility:String //pib
+  picture: String,
+  availability: Number,
+  facility: Number //pib
 });
 
 export default mongoose.model("ProductModel", Product, "products");

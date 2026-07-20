@@ -8,8 +8,8 @@ export class Facility {
   address = ""
   pib = 0 //mora da bude devetocifreni broj
   mb = "" //maticni broj
-  employee1: User | null = null
-  employee2: User | null = null
+  employee1 = ""
+  employee2 = ""
   city = ""
   location = ""
   working_hours = [0,24] //[from, to]

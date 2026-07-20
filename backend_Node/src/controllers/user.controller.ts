@@ -9,8 +9,6 @@ export class UserController {
 
     console.log("username", username, "password", password, "type", type);
 
-    //TODO : mora da se trazi da je polje approved true,da ga je admin odobrio
-
     UserModel.findOne({ username: username, password: password, type: type})
       .then((user) => {
         console.log("user", user);
@@ -72,6 +70,16 @@ export class UserController {
 
   getApprovedUsers = (req: express.Request, res: express.Response) => {
     UserModel.find({approved: true}).then((users)=>res.json(users)).catch((err)=>{console.log(err); res.json("ERROR")}) 
+  }
+
+  deleteUser = (req: express.Request, res: express.Response) => {
+    let username = req.body.username
+    UserModel.deleteOne({username: username}).then((ok) => res.json(ok)).catch((err)=>{
+      console.log(err)
+      res.json(err)
+    })
+
+    //TODO dodatno lancano izbrisati sve u bazi sto nema smisla da postoji bez izbrisanog korisnika
   }
 
 }

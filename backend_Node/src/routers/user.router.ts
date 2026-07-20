@@ -20,7 +20,7 @@ userRouter
 
 userRouter
   .route("/updateUser")
-  .put((req, res) => new UserController().updateUser(req, res));
+  .post((req, res) => new UserController().updateUser(req, res));
 
 userRouter
   .route("/getUnapprovedUsers")
@@ -28,11 +28,15 @@ userRouter
 
 userRouter
   .route("/approveUser")
-  .put((req, res) => new UserController().approveUser(req, res));
+  .post((req, res) => new UserController().approveUser(req, res));
 
 userRouter
   .route("/getApprovedUsers")
   .get((req, res) => new UserController().getApprovedUsers(req, res));
+
+userRouter
+  .route("/deleteUser")
+  .post((req, res) => new UserController().deleteUser(req, res))
 
 
 

@@ -4,13 +4,13 @@ const Schema = mongoose.Schema;
 
 let Reservation = new Schema({
   user: String, //username
-  facility: String, //pib
-  date: { type: Date },
-  duration: { type: Number },
-  sport: { type: String },
-  status: { type: String },
-  court: { type: Number },
-  type: { type: String },
+  facility: Number, //pib
+  date: Date,
+  duration: Number,
+  sport: String,
+  status: String,
+  court: Number, //id
+  type: String,
   trainer: String //trainerID
 });
 

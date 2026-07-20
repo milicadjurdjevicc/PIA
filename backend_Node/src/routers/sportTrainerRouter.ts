@@ -26,4 +26,8 @@ stRouter
     .route("/updateTrainer")
     .post((req, res) => new TrainerSportController().updateTrainer(req, res))
 
+stRouter
+    .route("/existTrainer")
+    .post((req, res) => new TrainerSportController().existTrainer(req, res))
+
 export default stRouter

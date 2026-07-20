@@ -4,7 +4,7 @@ const Schema = mongoose.Schema;
 
 let Order = new Schema({
   user: String, //username
-  status: { type: String },
+  status: String,
   items: Array //array of itemID
 });
 

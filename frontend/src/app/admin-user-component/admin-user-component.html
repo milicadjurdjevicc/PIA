@@ -10,9 +10,8 @@ Unapproved users:
 @for (user of unapproved_users; track user.username) {
     <div>
         <p>{{user.username}} - {{user.email}} - {{user.type}}</p>
-        <button (click)='approveUser(user.username)'>Odobri</button>
-        <button (click)='rejectUser(user.username)'>Odbij</button>
-        <button (click)='updateUser(user.username)'>Izmeni</button>
+        <button (click)='approve_user(user)'>Odobri</button>
+        <button (click)='reject_user(user)'>Odbij</button>
         <hr>
     </div>
 }
@@ -22,9 +21,21 @@ Unapproved users:
 Approved users:
 @for (user of approved_users; track user.username) {
     <div>
-        <p>{{user.username}} - {{user.email}} - {{user.type}}</p>
-        <button (click)='updateUser(user.username)'>Izmeni</button>
-        <button (click)='rejectUser(user.username)'>Obrisi</button>
+        @if (user == selected_user){<br>
+            <img [src]="user!.image" width="200"> <br>
+            Korisnicko ime: {{user.username}} <br>
+            Ime: <input type="text" [(ngModel)] = user.name> <br>
+            Prezime: <input type="text" [(ngModel)] = user.lastname> <br>
+            Email: {{user.email}} <br>
+            Kontakt telefon: {{user.phone}} <br>
+            Tip: {{user.type}} <br>
+            <button (click) = "update_user(user)">POTVRDI IZMENE</button>
+        }
+        @else{
+            <p>{{user.username}} - {{user.email}} - {{user.type}}</p>
+            <button (click)='select_user(user)'>Izmeni</button>
+            <button (click)='reject_user(user)'>Obrisi</button>
+        }
         <hr>
     </div>
 }

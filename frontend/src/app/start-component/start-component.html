@@ -1,3 +1,15 @@
 <p>start-component works!</p>
 
-<a routerLink="/login">LOGIN</a>
+@if (user){
+    <a routerLink = "/" (click) = logout()>LOGOUT</a>
+}
+@else{
+    <a routerLink="/login">LOGIN</a>
+}
+
+<br>
+
+OBJEKTI:
+@for (facility of facilities; track facility.pib){
+    {{facility}}
+}

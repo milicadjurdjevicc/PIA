@@ -15,7 +15,12 @@ facilityRouter
     .post((req, res) => new facilityController().update(req, res))
 
 facilityRouter
+    .route("/insert")
+    .post((req, res) => new facilityController().insert(req, res))
+
+facilityRouter
     .route("/exist")
     .post((req, res) => new facilityController().existing(req, res))
+
 
 export default facilityRouter;

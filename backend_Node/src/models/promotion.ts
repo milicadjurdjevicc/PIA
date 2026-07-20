@@ -3,12 +3,12 @@ import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 let Promotion = new Schema({
-  name: { type: String },
-  facility: String, //pib
-  valid_from: { type: Date },
-  valid_to: { type: Date },
-  discount_type: { type: String },
-  discount: { type: Number },
+  name: String,
+  facility: Number, //pib
+  valid_from: Date,
+  valid_to: Date,
+  discount_type: String,
+  discount: Number,
   sport: String
 });
 

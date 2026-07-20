@@ -3,36 +3,16 @@ import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 let User = new Schema({
-  name: {
-    type: String,
-  },
-  lastname: {
-    type: String,
-  },
-  username: {
-    type: String,
-  },
-  password: {
-    type: String,
-  },
-  email: {
-    type: String,
-  },
-  type: {
-    type: String, //athlete/ employee/ admin
-  },
-  phone:{
-    type: String, 
-  }, 
-  image:{
-    type: String, 
-  },
-  approved:{
-    type: Boolean, //da li je admin odobrio registraciju
-  },
-  favorite_sports:{
-    type: [String],
-  }
+  name: String,
+  lastname: String,
+  username: String,
+  password: String,
+  email: String,
+  type: String, //athlete/ employee/ admin
+  phone: String, 
+  image: String, 
+  approved:{ type: Boolean,  default: false }, //da li je admin odobrio registraciju
+  favorite_sports: Array
 });
 
 export default mongoose.model("UserModel", User, "users");

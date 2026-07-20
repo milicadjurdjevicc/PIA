@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { UserService } from '../services/user-service';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-login-component',
@@ -23,29 +24,25 @@ export class LoginComponent implements OnInit{
   type: string = "";
   msg: string = "";
 
-  login() {
-    this.userService.login(this.username, this.password,this.type).subscribe((user) => {
-      console.log("Dobijen odgovor")
-      if (!user) {
-        this.msg = 'Losi podaci';
+  async login() {
+    let user = await firstValueFrom(this.userService.login(this.username, this.password,this.type))
+    if (!user) {
+      this.msg = 'Losi podaci';
+      return
+    }
+    if (user.type == this.type) {
+      this.msg = '';
+      localStorage.setItem('user', JSON.stringify(user));
+      if (user.type== "athlete") {
+        this.router.navigate(['athlete']);
       }
       else {
-        if (user.type == this.type) {
-
-          this.msg = '';
-          localStorage.setItem('user', JSON.stringify(user));
-          if (user.type== "athlete") {
-            this.router.navigate(['athlete']);
-          }
-          else {
-            this.router.navigate(['employee']);
-          }
-        }
-        else {
-          this.msg = 'Pogresan tip korisnika';
-        }
+        this.router.navigate(['employee']);
       }
-    })
+    }
+    else {
+      this.msg = 'Pogresan tip korisnika';
+    }
   }
 
 }

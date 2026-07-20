@@ -1,0 +1,43 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Facility } from '../models/facility';
+import { User } from '../models/user';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class FacilityService {
+  
+  uri = 'http://localhost:4000/facilities';
+
+  private http = inject(HttpClient)
+
+  find(pib: number){
+    let data = {
+      pib: pib
+    }
+    return this.http.post<Facility>(`${this.uri}/exist`,data)
+  }
+
+  update(facility: Facility){
+    return this.http.post<Facility>(`${this.uri}/update`, facility)
+  }
+
+  insert(facility: Facility, user:User){
+    console.log(facility)
+    let data = {
+      facility: facility,
+      user: user
+    }
+    return this.http.post<Facility>(`${this.uri}/insert`,data)
+  }
+
+  getApproved(){
+    return this.http.get<Facility[]>(`${this.uri}/getAll`)
+  }
+
+  getUnapproved(){
+    return this.http.get<Facility[]>(`${this.uri}/getUnapproved`)
+  }
+
+}

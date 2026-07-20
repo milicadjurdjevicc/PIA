@@ -4,7 +4,7 @@ import { Sport } from "./sport"
 export class Trainer{
     name = ""
     specialization: String[] = [] 
-    facility: Facility | null = null
+    facility = 0 //pib
     price = 0
     grade = 0
     active = true

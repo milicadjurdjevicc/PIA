@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { UserService } from '../services/user-service';
 import { User } from '../models/user';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-forgotten-password-component',
@@ -15,15 +16,16 @@ export class ForgottenPasswordComponent {
   email: string = "";
   username: string = "";
   type: string = "";
+  msg = ""
 
   sent = false;
   user: User | null = null;
 
   userService = inject(UserService);
 
-  sendRequest() {
+  async send_request() {
     if (this.email == "" && this.username == "" || this.type == "") {
-      alert("Morate popuniti sva polja!");
+      this.msg = "Morate popuniti sva polja!";
       return;
     }
 
@@ -32,16 +34,20 @@ export class ForgottenPasswordComponent {
     this.sent = true;
 
     if (this.email != "") {
-      this.userService.getUserByUsername(this.email).subscribe((data: any) => {
-        this.user = data;
-        localStorage.setItem("forgottenPasswordUser", JSON.stringify(this.user));
-      });
+      this.user = await firstValueFrom(this.userService.get_user_by_username(this.email))
+      if (this.user) localStorage.setItem("forgottenPasswordUser", JSON.stringify(this.user));
+      else{
+        this.msg = "nepostojeci korisnik"
+        return
+      }
     }
     else{
-      this.userService.getUserByUsername(this.username).subscribe((data: any) => {
-        this.user = data;
-        localStorage.setItem("forgottenPasswordUser", JSON.stringify(this.user));
-      });
+      this.user = await firstValueFrom(this.userService.get_user_by_username(this.username))
+      if (this.user) localStorage.setItem("forgottenPasswordUser", JSON.stringify(this.user));
+      else{
+        this.msg = "nepostojeci korisnik"
+        return
+      }
     }
 
   }

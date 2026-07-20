@@ -5,6 +5,8 @@ import { RouterLink } from '@angular/router';
 import { User } from '../models/user';
 import { firstValueFrom } from 'rxjs';
 import { SportTrainerService } from '../services/sport-trainer-service';
+import { Facility } from '../models/facility';
+import { FacilityService } from '../services/facility-service';
 
 @Component({
   selector: 'app-registration-component',
@@ -22,57 +24,60 @@ export class RegistrationComponent implements OnInit{
 
   userService = inject(UserService)
   stService = inject(SportTrainerService)
+  facilityService = inject(FacilityService)
 
-  //"kosarka", "fudbal", "tenis", "plivanje", "trcanje", "odbojka", "rukomet", "gimnastika", "atletika"
   sports: string[] = [];
 
-  selectedFile: File | null = null;
-  imagePreview: string | null = null;
+  selected_file: File | null = null;
+  image_preview: string | null = null;
   avatar = false;
-  avatarUrl = `https://api.dicebear.com/9.x/avataaars/svg?seed=${this.user.username}`;
+  avatar_url = `https://api.dicebear.com/9.x/avataaars/svg?seed=${this.user.username}`;
+  
+  selected_sports: string[] = [];
+
+  object: Facility = new Facility()
 
   
-  ngOnInit(): void {
+  async ngOnInit(){
     localStorage.removeItem("user");
-    this.stService.getSports().subscribe((sports)=>{
-      for (let s of sports){
-        this.sports.push(s.name)
-      }
-    })
+    let sports = await firstValueFrom(this.stService.getSports())
+    for (let s of sports){
+      this.sports.push(s.name)
+    }
   }
 
-  imageSelected(event: Event) {
+  image_selected(event: Event) {
     const input = event.target as HTMLInputElement;
 
     if (!input.files || input.files.length === 0) {
       return;
     }
 
-    this.selectedFile = input.files[0];
+    this.selected_file = input.files[0];
 
     const reader = new FileReader();
 
     reader.onload = () => {
-      this.imagePreview = reader.result as string;
-      this.user.image = this.imagePreview;
+      this.image_preview = reader.result as string;
+      this.user.image = this.image_preview;
     };
 
-    reader.readAsDataURL(this.selectedFile);
+    reader.readAsDataURL(this.selected_file);
   }
   
   async generate_avatar(){
     this.avatar = true;
     const randomSeed = Math.random().toString(36).substring(2);
 
-    this.avatarUrl= `https://api.dicebear.com/9.x/avataaars/png?seed=${randomSeed}`;
-    const response = await fetch(this.avatarUrl);
+    this.avatar_url= `https://api.dicebear.com/9.x/avataaars/png?seed=${randomSeed}`;
+    const response = await fetch(this.avatar_url);
     const blob = await response.blob();
 
     const reader = new FileReader();
 
     reader.onload = () => {
-      this.imagePreview = reader.result as string;
-      this.user.image = this.imagePreview;
+      this.image_preview = reader.result as string;
+      this.user.image = this.image_preview;
     };
 
     reader.readAsDataURL(blob);
@@ -80,29 +85,27 @@ export class RegistrationComponent implements OnInit{
 
   cancel_avatar(){
     this.avatar = false;
-    this.imagePreview = ""
+    this.image_preview = ""
   }
 
   async load_default_image(){
     const response = await fetch('default_icon.png');
     const blob = await response.blob();
-
     const imageBase64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
+    const reader = new FileReader();
 
-      reader.onload = () => {
-        resolve(reader.result as string);
-      };
+    reader.onload = () => {
+      resolve(reader.result as string);
+    };
 
-      reader.onerror = () => {
-        reject(reader.error);
-      };
+    reader.onerror = () => {
+      reject(reader.error);
+    };
 
-      reader.readAsDataURL(blob);
+    reader.readAsDataURL(blob);
     });
 
     this.user.image = imageBase64;
-
     console.log("image ", this.user.image);
 
   }
@@ -121,60 +124,99 @@ export class RegistrationComponent implements OnInit{
     }
 
     //prvo proveri da li je username jedinstveno
-    let res = await firstValueFrom(
-    this.userService.getUserByUsername(this.user.username));
-    
+    let res = await firstValueFrom(this.userService.get_user_by_username(this.user.username));
     if (res) {
       this.msg = "Korisnicko ime je zauzeto"
       return;
     }
 
     //pa proveri da li je email jedinstven
-    res = await firstValueFrom(this.userService.getUserByEmail(this.user.email));
+    res = await firstValueFrom(this.userService.get_user_by_email(this.user.email));
     if (res) {
       this.msg = "Email je zauzet"
       return;
     }
 
-    //ako je zaposleni, proveri da li postoji prostor i koliko ima u njemu zaposlenih
-    if (this.user.type === "zaposleni") {
-
-    }
-
     //ako nema slike, dodaj default
-    if (this.imagePreview == null){
+    if (this.image_preview == null){
       await this.load_default_image();
       console.log('image ', this.user.image)
     }
 
-    this.user.favorite_sports = this.selectedSports;
+    this.user.favorite_sports = this.selected_sports;
 
-    this.userService.register(this.user).subscribe((res) => {
-      if (res === "Success") {
-        this.msg = "Uspesno ste se registrovali"
+        //ako je zaposleni, proveri da li postoji prostor i koliko ima u njemu zaposlenih
+    if (this.user.type === "employee") {
+
+      //proveri ispravnost svih podataka
+      if (this.object.name == "" || this.object.address == ""  || this.object.mb == "" || this.object.pib == 0) {
+        this.msg = "Sva polja vezana za objekat su obavezna"
+        return
       }
-      else {
-        this.msg = "Doslo je do greske"
+
+      if (this.object.pib >= 10**9 || this.object.pib < 10**8){
+        this.msg = "PIB mora biti devetocifreni broj koji ne pocinje sa 0"
+        console.log(10**8)
+        console.log(this.object.pib)
+        console.log(10**9)
+        return
       }
-  });
+
+      let mb_regex = /^\d{8}$/;
+      if (!mb_regex.test(this.object.mb)){
+        this.msg = "Maticni broj objekta se mora sastojati iz 8 cifara"
+        return
+      }
+      //proveri da li postoji objekat sa tim pibom i kome odgovaraju svi podaci
+
+      let facility = await firstValueFrom(this.facilityService.find(this.object.pib))
+
+
+      //ako postoji, proveri da li ima oba radnika, i ako ima ne moze da se registuje novi
+      if (facility){
+        if (facility.address != this.object.address || facility.location != this.object.location || facility.mb != this.object.mb){
+          this.msg = "Uneti podaci nisu dobri za objekat koji vec postoji sa zadatim PIB-om"
+          return
+        }
+        if (facility.employee2){
+          this.msg = "Ovaj objekat vec ima dva zaposlena"
+          return
+        }
+        facility.employee2 = this.user.username
+        facility = await firstValueFrom(this.facilityService.update(facility));
+      }
+
+      //ako ne postoji, ovako se pravi
+      else{
+        let facility = await firstValueFrom(this.facilityService.insert(this.object, this.user));
+      }
+
+    }
+
+    let r = await firstValueFrom(this.userService.register(this.user))
+    if (r === "Success") {
+      this.msg = "Uspesno ste se registrovali"
+      this.user = new User()
+    }
+    else {
+      this.msg = "Doslo je do greske"
+    }
 
   }
 
-  selectedSports: string[] = [];
 
+  select_sport(sport: string) {
 
-  selectSport(sport: string) {
-
-      if (this.selectedSports.includes(sport)) {
-          this.selectedSports = this.selectedSports.filter(s => s !== sport);
-      } else if (this.selectedSports.length < 5) {
-          this.selectedSports.push(sport);
+      if (this.selected_sports.includes(sport)) {
+          this.selected_sports = this.selected_sports.filter(s => s !== sport);
+      } else if (this.selected_sports.length < 5) {
+          this.selected_sports.push(sport);
       }
       else{
         alert("Mozete izabrati maksimalno 5 sportova");
       }
 
-      console.log(this.selectedSports);
+      console.log(this.selected_sports);
   }
 
 
