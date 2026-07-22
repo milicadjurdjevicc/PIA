@@ -1,0 +1,26 @@
+<table>
+    <tr>
+        <th>Objekat</th>
+        <th>Grad</th>
+        <th>Korisnik</th>
+        <th>Element</th>
+        <th>Sport</th>
+        <th>Termin</th>
+        <th>Status</th>
+    </tr>
+    @for (reservation of reservations; track reservation){
+        <tr>
+            <td>{{reservation.facility!.name}}</td>
+            <td>{{reservation.facility!.city}}</td>
+            <td>{{reservation.user}}</td>
+            <td>{{reservation.court}}</td>
+            <td>{{reservation.sport}}</td>
+            <td>{{format_start_to_end(reservation)}}</td>
+            <td>{{reservation.status}}</td> 
+            @if (is_cancelable(reservation)){
+                <td><button (click)="deny_reservation(reservation)">Odjavi</button></td>
+                <td><button (click)="confirm_reservation(reservation)">Potvrdi</button></td>
+            }
+        </tr>
+    }
+</table>

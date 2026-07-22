@@ -10,15 +10,16 @@ let Facility = new Schema({
     employee1:String, //username
     employee2:String, //username
     city: String,
-    location:String,
+    location:Array,
     working_hours:Array,
     allowed_penalties:Number,
     approved: {type: Boolean, default: false},
-    sport: String,
+    sports: Array,
     price: Number,
     likes:Array,
     comments: Array,
-    resources: Array
+    resources: Array,
+    gallery: Array
 });
 
 export default mongoose.model("FacilitytModel", Facility, "facilities");

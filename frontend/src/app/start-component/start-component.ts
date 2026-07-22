@@ -7,6 +7,8 @@ import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { SportTrainerService } from '../services/sport-trainer-service';
 import { Router } from '@angular/router';
+import { ReservationService } from '../services/reservation-service';
+import { Reservation } from '../models/reservation';
 
 @Component({
   selector: 'app-start-component',
@@ -18,6 +20,7 @@ export class StartComponent implements OnInit{
 
   userService = inject(UserService)
   facilityService = inject(FacilityService)
+  reservationService = inject(ReservationService)
   stService = inject(SportTrainerService)
   router = inject(Router)
 
@@ -74,8 +77,14 @@ export class StartComponent implements OnInit{
     console.log(this.selected_cities)
   }
 
-  search(){
+  async search(){
     this.facilities = this.all_facilities
+    let filters = {
+      sport: this.selected_sport,
+      type: this.type,
+      free: this.free
+    }
+    localStorage.setItem("filters", JSON.stringify(filters))
     if (this.search_text){
       this.facilities = this.facilities.filter(f=> f.name.toLowerCase().includes(this.search_text.toLowerCase()))
     }
@@ -83,16 +92,18 @@ export class StartComponent implements OnInit{
       this.facilities = this.facilities.filter(f=>this.selected_cities.includes(f.city))
     }
     if (this.selected_sport){
-      this.facilities = this.facilities.filter(f=>f.sport===this.selected_sport)
+      this.facilities = this.facilities.filter(f=>f.sports.includes(this.selected_sport))
     }
     if (this.type){
-      if (this.type === "open")
-         this.facilities = this.facilities.filter(facility =>facility.resources.some(resource => resource.open === true));
-      else 
-        this.facilities = this.facilities.filter(facility =>facility.resources.some(resource => resource.open === false));
+      if (this.type === "open"){
+        this.facilities = this.facilities.filter(facility => facility.resources.some(resource => resource.open === true));
+      }
+      else {
+        this.facilities = this.facilities.filter(facility => facility.resources.some(resource => resource.open === false));
+      }
     }
     if (this.free){
-
+      this.facilities = await this.filterFacilitiesWithFreeSlotsToday(this.facilities)
     }
 
   }
@@ -113,11 +124,69 @@ export class StartComponent implements OnInit{
         break
       }
       case(2):{
-        this.facilities.sort((a, b) => {return a.sport.localeCompare(b.sport)*this.sorting[index]})
+        this.facilities.sort((a, b) => {return (a.sports.length - b.sports.length)*this.sorting[index]})
         break
       }
     }
     this.sorting[index] *= -1
+  }
+
+  private async filterFacilitiesWithFreeSlotsToday(facilities: Facility[]) {
+    const today = new Date()
+    const todayKey = this.formatDateKey(today)
+
+    const filtered = await Promise.all(facilities.map(async (facility) => {
+      const resources = facility.resources ?? []
+
+      for (const resource of resources) {
+        const reservations = await firstValueFrom(this.reservationService.getForFacilityAndCourt(facility.pib, resource.id))
+          .catch(() => []) as Reservation[]
+
+        if (this.resourceHasFreeSlotToday(reservations, facility, todayKey)) {
+          return facility
+        }
+      }
+
+      return null
+    }))
+
+    return filtered.filter((facility): facility is Facility => facility !== null)
+  }
+
+  private resourceHasFreeSlotToday(reservations: Reservation[], facility: Facility, todayKey: string) {
+    const workingStart = facility.working_hours?.[0] ?? 8
+    const workingEnd = facility.working_hours?.[1] ?? 22
+    const normalizedStart = Math.max(0, Math.min(23, Math.floor(workingStart)))
+    const normalizedEnd = Math.max(normalizedStart, Math.min(23, Math.floor(workingEnd)))
+
+    for (let hour = normalizedStart; hour <= normalizedEnd; hour++) {
+      const slotTaken = reservations.some((reservation) => this.slotOccupiesHour(reservation, todayKey, hour))
+      if (!slotTaken) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  private slotOccupiesHour(reservation: Reservation, todayKey: string, hour: number) {
+    const start = new Date(reservation.date)
+    if (this.formatDateKey(start) !== todayKey) {
+      return false
+    }
+
+    const duration = Math.max(1, Number(reservation.duration) || 1)
+    const reservationStartHour = start.getHours()
+    const reservationEndHour = reservationStartHour + duration
+
+    return hour >= reservationStartHour && hour < reservationEndHour
+  }
+
+  private formatDateKey(date: Date) {
+    const year = date.getFullYear()
+    const month = `${date.getMonth() + 1}`.padStart(2, '0')
+    const day = `${date.getDate()}`.padStart(2, '0')
+    return `${year}-${month}-${day}`
   }
 
 

@@ -1,0 +1,115 @@
+<section class="calendar-shell">
+	<div class="calendar-header">
+		<button type="button" class="nav-button" (click)="previousWeek()">&#8249; Prethodna nedelja</button>
+
+		<div class="range-label">
+			<span>{{ currentRangeLabel }}</span>
+		</div>
+
+		<button type="button" class="nav-button" (click)="nextWeek()">Sledeća nedelja &#8250;</button>
+	</div>
+
+	@if (resources.length > 0) {
+		<div class="resource-row">
+			<button type="button" class="resource-arrow" (click)="previousResource()" aria-label="Prethodni element">&#8249;</button>
+
+			<div class="resource-card">
+				<span class="resource-label">Element</span>
+				<span class="resource-name">{{ selected_resource.name }}</span>
+				@if (selected_resource.type) {
+					<span class="resource-note">{{ selected_resource.type }}</span>
+				}
+			</div>
+
+			<button type="button" class="resource-arrow" (click)="nextResource()" aria-label="Sledeći element">&#8250;</button>
+		</div>
+	}
+
+	<div class="calendar-grid calendar-grid--header">
+		<div class="corner-cell"></div>
+
+		@for (day of days; track day.dateLabel) {
+			<div class="day-header">
+				<div class="day-name">{{ day.label }}</div>
+				<div class="day-date">{{ day.dateLabel }}</div>
+			</div>
+		}
+	</div>
+
+	<div class="calendar-grid calendar-grid--body">
+		@for (hour of hours; track hour) {
+			<div class="time-label">{{ hour.toString().padStart(2, '0') }}:00</div>
+
+			@for (day of days; track day.dateLabel; let dayIndex = $index) {
+				<button
+					type="button"
+					class="slot"
+					[class.slot--free]="slotState(dayIndex, hour) === 'free'"
+					[class.slot--busy]="slotState(dayIndex, hour) === 'busy'"
+					[class.slot--selected]="slotState(dayIndex, hour) === 'selected'"
+					(click)="selectSlot(dayIndex, hour)"
+					[disabled]="slotState(dayIndex, hour) !== 'free'"
+					[attr.aria-label]="day.label + ' ' + hour + ':00'"
+				></button>
+			}
+		}
+	</div>
+
+	<div class="legend">
+		<span class="legend-item"><i class="legend-box legend-box--free"></i> Slobodno</span>
+		<span class="legend-item"><i class="legend-box legend-box--busy"></i> Zauzeto</span>
+		<span class="legend-item"><i class="legend-box legend-box--selected"></i> Vaš izbor</span>
+	</div>
+
+    <form class="reservation-form" (ngSubmit)="submitReservation()">
+        <div class="reservation-form__header">
+            <h3>Rezervacija termina</h3>
+            <p>{{ selected_resource.name }} · {{ selectedReservationDateLabel }} · {{ selectedReservationTimeLabel }}</p>
+        </div>
+
+        <div class="reservation-form__grid">
+            <div class="field">
+                <label for="selectedResource">Element</label>
+                <input id="selectedResource" type="text" [value]="selected_resource.name" readonly>
+            </div>
+
+            <div class="field">
+                <label for="selectedDate">Datum</label>
+                <input id="selectedDate" type="text" [value]="selectedReservationDateLabel" >
+            </div>
+
+            <div class="field">
+                <label for="selectedTime">Vreme</label>
+                <input id="selectedTime" type="text" [value]="selectedReservationTimeLabel" >
+            </div>
+
+            <div class="field">
+                <label for="duration">Trajanje (sati)</label>
+                <input
+                    id="duration"
+                    type="number"
+                    min="1"
+                    [attr.max]="maxSelectableDuration"
+                    [(ngModel)]="reservation_duration"
+                    name="duration"
+                >
+            </div>
+
+            <div class="field">
+                Sport: <select size="8" [(ngModel)]="reservation_sport" name="sport">
+                    @for (sport of selected_resource.sports; track $index) {
+                        <option [value]="sport">{{ sport }}</option>
+                    }
+                </select><br>
+            </div>
+        </div>
+
+        <div class="reservation-form__actions">
+            <button type="submit" class="submit-button" [disabled]="submitting">
+                {{ submitting ? 'Rezervisanje...' : 'Rezerviši termin' }}
+            </button>
+            <span class="form-status">{{ form_msg }}</span>
+        </div>
+    </form>
+
+</section>

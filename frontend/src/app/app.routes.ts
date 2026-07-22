@@ -13,6 +13,8 @@ import { AdComponent } from './ad-component/ad-component';
 import { ShopComponent } from './shop-component/shop-component';
 import { TrainigComponent } from './trainig-component/trainig-component';
 import { ObjectComponent } from './object-component/object-component';
+import { EmployeeCalendarComponent } from './employee-calendar-component/employee-calendar-component';
+import { ReservationComponent } from './reservation-component/reservation-component';
 
 export const routes: Routes = [
     {path: "", component: StartComponent},
@@ -28,5 +30,7 @@ export const routes: Routes = [
     {path: "ads", component:AdComponent},
     {path: "shop", component:ShopComponent},
     {path: "training", component: TrainigComponent},
-    {path: "object", component: ObjectComponent}
+    {path: "object", component: ObjectComponent},
+    {path: "calendar", component: EmployeeCalendarComponent},
+    {path: "reservations", component: ReservationComponent}
 ];

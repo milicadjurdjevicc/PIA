@@ -3,10 +3,14 @@ import { User } from '../models/user';
 import { Router} from '@angular/router';
 import { Facility } from '../models/facility';
 import { FacilityService } from '../services/facility-service';
-import { firstValueFrom, map } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { Sport } from '../models/sport';
 import { SportTrainerService } from '../services/sport-trainer-service';
+import { createAvatar } from '@dicebear/core';
+import { avataaars } from '@dicebear/collection';
+import { UserService } from '../services/user-service';
+import { Reservation } from '../models/reservation';
+import { ReservationService } from '../services/reservation-service';
 
 @Component({
   selector: 'app-profile-component',
@@ -23,10 +27,23 @@ export class ProfileComponent implements OnInit {
   new_object: Facility = new Facility()
   msg = ""
   sports: string[] = []
+  json_file = null
+  reservations: Reservation[] = []
+
+  sorting = [1,1,1,1,1, 1]
+
+
+  new_image = ""
+  avatar = false
+  image_change = false
+  user_msg = ""
+  selected_sports: string[] = []
 
   facilityService = inject(FacilityService)
   router = inject(Router)
   stService = inject(SportTrainerService)
+  userService = inject(UserService)
+  reservationService = inject(ReservationService)
 
   async ngOnInit(){
     this.user = JSON.parse(localStorage.getItem('user') || 'null');
@@ -34,12 +51,19 @@ export class ProfileComponent implements OnInit {
       this.router.navigate(["/"])
       return 
     }
+
+    this.user = await firstValueFrom(this.userService.get_user_by_username(this.user.username))
+    this.selected_sports = this.user!.favorite_sports
+
     this.owned_objects = await firstValueFrom(this.facilityService.getForEmployee(this.user!.username))
-    console.log(this.owned_objects)
+
     let sports = await firstValueFrom(this.stService.getSports())
     for (let s of sports){
       this.sports.push(s.name)
     }
+
+    this.reservations = await firstValueFrom(this.reservationService.getForUser(this.user.username))
+    console.log(this.reservations)
   }
 
   logout(){
@@ -73,11 +97,34 @@ export class ProfileComponent implements OnInit {
       return
     }
 
+    const location = this.new_object.address + ", " + this.new_object.city;
+
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`
+    );
+
+    const data = await response.json();
+
+    if (data.length > 0) {
+      const lat = data[0].lat;
+      const lon = data[0].lon;
+
+      this.new_object.location[0] = lat
+      this.new_object.location[1] = lon
+    }
+
     this.msg = await firstValueFrom(this.facilityService.insert(this.new_object, this.user!))
+    this.ngOnInit()
 
   }
 
-  save_json(){
+  async save_json(){
+
+    if (!this.json) return
+    
+      // slanje backendu
+    this.msg = await firstValueFrom(this.facilityService.insert(this.new_object, this.user!))
+
 
   }
 
@@ -94,15 +141,171 @@ export class ProfileComponent implements OnInit {
       const text = await file.text();
 
       const object = JSON.parse(text);
+      this.new_object = object
 
       console.log(object);
-
-      // slanje backendu
-      let facility = await firstValueFrom(this.facilityService.insert(object, this.user!))
 
     } catch (err) {
       console.log("JSON fajl nije validan", err);
     }
   }
 
+  toggle_image_change(){
+    this.image_change = !this.image_change
+    this.new_image = ""
+    this.avatar = false
+  }
+
+  cancel_avatar(){
+    this.avatar = false
+    this.new_image = ""
+  }
+
+  generate_avatar() {
+    this.avatar = true;
+
+    let randomSeed = Math.random().toString(36).substring(2);
+    console.log(randomSeed)
+
+    let avatar = createAvatar(avataaars, {
+      seed: randomSeed
+    });
+
+    this.new_image = avatar.toDataUri();
+  }
+
+  image_selected(event: Event) {
+    const input = event.target as HTMLInputElement;
+
+    if (!input.files || input.files.length === 0) {
+      return;
+    }
+
+    let selected_file = input.files[0];
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      this.new_image = reader.result as string;
+    };
+
+    reader.readAsDataURL(selected_file);
+  }
+  
+  async save_profile(){
+    this.user_msg = ""
+    //prvo provera podataka
+    if (this.user!.email == "" || this.user?.lastname == "" || this.user?.name == "" || this.user?.phone == ""){
+      this.user_msg = "Nijedno polje ne sme ostati prazno"
+      return
+    }
+
+    let u = await firstValueFrom(this.userService.get_user_by_email(this.user!.email))
+    if (u && u.username !==this.user!.username){
+      this.user_msg = "Ovaj mejl se vec koristi"
+      return
+    }
+
+    if (this.selected_sports.length>0){
+      this.user!.favorite_sports = this.selected_sports
+    }
+
+    if (this.new_image) this.user!.image = this.new_image
+
+    await firstValueFrom(this.userService.update_user(this.user!))
+
+    this.ngOnInit()
+    this.avatar = false
+    this.image_change = false
+    this.new_image = ""
+
+  }
+
+  
+  select_sport(sport: string) {
+
+      if (this.selected_sports.includes(sport)) {
+          this.selected_sports = this.selected_sports.filter(s => s !== sport);
+      } else if (this.selected_sports.length < 5) {
+          this.selected_sports.push(sport);
+      }
+      else{
+        this.msg = "Mozete izabrati maksimalno 5 sportova";
+      }
+  }
+
+  async get_object_name(pib: number) {
+    let object = await firstValueFrom(this.facilityService.find(pib))
+    return object.name
+  }
+
+  async get_object_city(pib: number) {
+    let object = await firstValueFrom(this.facilityService.find(pib))
+    // console.log(object.city)
+    return object.city
+  }
+
+  format_start_to_end(reservation: Reservation): string {
+    const start = new Date(reservation.date);
+
+    const end = new Date(start);
+    end.setHours(end.getHours() + reservation.duration);
+
+    const formatDateTime = (date: Date): string => {
+      return date.toLocaleString("sr-RS", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    };
+
+    return `${formatDateTime(start)} - ${formatDateTime(end)}`;
+  }
+
+  async cancel_reservation(reservation: Reservation) {
+    reservation.status = "otkazana"
+    await firstValueFrom(this.reservationService.updateReservation(reservation))
+  }
+
+  is_cancelable(reservation: Reservation) {
+    let now = new Date();
+    let reservationDate = new Date(reservation.date);
+    let diffInMs = reservationDate.getTime() - now.getTime();
+    let diffInHours = diffInMs / (1000 * 60 * 60);
+    return diffInHours >= 12 && reservation.status !== "otkazana";
+  }
+
+  sort(index: number) {
+    switch(index){
+      case(0):{
+        this.reservations.sort((a, b) => {return a.facility.name.localeCompare(b.facility.name)*this.sorting[index]})
+        break
+      }
+      case(1):{
+        this.reservations.sort((a, b) => {return a.facility.city.localeCompare(b.facility.city)*this.sorting[index]})
+        break
+      }
+      case(2):{
+        this.reservations.sort((a, b) => {return a.court.localeCompare(b.court)*this.sorting[index]})
+        break
+      }
+      case(3):{
+        this.reservations.sort((a, b) => {return a.sport.localeCompare(b.sport)*this.sorting[index]})
+        break
+      }
+      case(5):{
+        this.reservations.sort((a, b) => {return a.status.localeCompare(b.status)*this.sorting[index]})
+        break
+      }
+      case(4):{
+        this.reservations.sort((a, b) => {return (new Date(a.date).getTime() - new Date(b.date).getTime())*this.sorting[index]})
+        break
+      }
+    }
+    this.sorting[index] *= -1
+  }
 }
+

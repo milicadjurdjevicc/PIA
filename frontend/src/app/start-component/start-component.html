@@ -48,6 +48,7 @@ Sport:
     <option value="open">Otvoren</option>
     <option value="closed">Zatvoren</option>
 </select>|
+<input type="checkbox" [(ngModel)]="free"> Slobodni termini danas <br>
 <button (click) = "search()">Prikazi</button>
 
 @for (city of selected_cities; track $index){
@@ -68,7 +69,7 @@ Sport:
         <tr>
             <td>{{f.name}}</td>
             <td>{{f.city}}</td>
-            <td>{{f.sport}}</td>
+            <td>{{f.sports.join(", ")}}</td>
             <td><button (click) = "details(f)">Detalji</button></td>
         </tr>
     }

@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import userRouter from "./routers/user.router";
 import facilityRouter from "./routers/facilityrouter";
 import stRouter from "./routers/sportTrainerRouter"
+import reservationRouter from "./routers/reservationRouter";
 
 const app = express();
 app.use(cors());
@@ -24,6 +25,7 @@ const router = express.Router();
 app.use("/users", userRouter);
 app.use("/facilities", facilityRouter)
 app.use("/st", stRouter)
+app.use("/reservation", reservationRouter)
 app.use("/", router);
 
 app.listen(4000, () => console.log(`Express server running on port 4000`));

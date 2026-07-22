@@ -3,13 +3,14 @@ import { Trainer } from "./trainer"
 import { User } from "./user"
 
 export class Reservation {
-  user: User | null = null
-  facility: Facility | null = null
+  _id?: string
+  user = "" //username
+  facility: Facility  = new Facility()
   date = new Date()
   duration = 0 //u satima
   sport = ""
   status = "" //pending, cancelled, approved, denied
-  court = 0 //id
+  court = "" //name
   type = "" //reservation/ training
   trainer: Trainer | null = null
 }

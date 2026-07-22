@@ -1,6 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { User } from '../models/user';
 import { Router } from '@angular/router';
+import { Trainer } from '../models/trainer';
+import { SportTrainerService } from '../services/sport-trainer-service';
+import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 
 @Component({
   selector: 'app-trainig-component',
@@ -11,13 +14,19 @@ import { Router } from '@angular/router';
 export class TrainigComponent implements OnInit {
 
   user: User | null= null;
-  router = inject(Router)
+  trainers: Trainer[] = []
 
-  ngOnInit(): void {
+  router = inject(Router)
+  stService = inject(SportTrainerService)
+  
+
+  async ngOnInit(){
     this.user = JSON.parse(localStorage.getItem('user') || 'null');
-    if (!this.user){
+    if (!this.user || this.user.type != "athlete"){
       this.router.navigate(["/"])
     }
+    this.trainers = await firstValueFrom(this.stService.getAllTrainers())
+
   }
 
   logout(){

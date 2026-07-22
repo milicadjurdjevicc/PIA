@@ -6,10 +6,14 @@ import { FormsModule } from '@angular/forms';
 import { FacilityService } from '../services/facility-service';
 import { firstValueFrom } from 'rxjs';
 import { Resource } from "../models/resource"
+import * as L from 'leaflet';
+import { AthleteCalendatComponent } from '../athlete-calendat-component/athlete-calendat-component';
+import { SportTrainerService } from '../services/sport-trainer-service';
+import { ReservationService } from '../services/reservation-service';
 
 @Component({
   selector: 'app-object-component',
-  imports: [FormsModule],
+  imports: [FormsModule, AthleteCalendatComponent],
   templateUrl: './object-component.html',
   styleUrl: './object-component.css',
 })
@@ -23,9 +27,14 @@ export class ObjectComponent implements OnInit {
   msg = ""
   likes = 0
   dislikes = 0
+  sports: string[] = []
+  selected_sports: string[] = []
+  is_banned = false
 
   router = inject(Router)
   facilityService = inject(FacilityService)
+  stService = inject(SportTrainerService)
+  reservationService = inject(ReservationService)
 
   async ngOnInit(){
     this.user = JSON.parse(localStorage.getItem('user') || 'null');
@@ -36,7 +45,19 @@ export class ObjectComponent implements OnInit {
       this.likes = this.object.likes.filter(l=>l.positive).length
       this.dislikes = this.object.likes.filter(l=>!l.positive).length
     }
+
+    let sports = await firstValueFrom(this.stService.getSports())
+    for (let s of sports){
+      this.sports.push(s.name)
+    }
+
     this.resources = await firstValueFrom(this.facilityService.getResources(this.object!.pib))
+
+    if (this.user && this.user.type === "athlete"){
+      let reservations = await firstValueFrom(this.reservationService.getForUser(this.user.username))
+      reservations = reservations.filter(r=>r.facility.pib === this.object!.pib && r.status === "odbijena")
+      this.is_banned = reservations.length >= this.object!.allowed_penalties
+    }
   }
 
   logout(){
@@ -70,6 +91,7 @@ export class ObjectComponent implements OnInit {
     }
 
 
+    this.new_resource.sports = this.selected_sports
     this.new_resource.facility = this.object!.pib
     if (this.new_resource.type === "teren") this.new_resource.open = true
     else this.new_resource.open = false
@@ -80,5 +102,41 @@ export class ObjectComponent implements OnInit {
       this.ngOnInit()
     } 
   }
+
+  ngAfterViewInit() {
+    if (!this.user || this.user.type != "athlete") return
+    console.log(this.object!.location)
+    let lat = parseFloat(this.object!.location[0])
+    let lon = parseFloat(this.object!.location[1])
+    console.log(lat)
+    console.log(lon)
+    const map = L.map('map').setView(
+      [lat, lon],
+      16
+    );
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    L.marker([
+      lat,
+      lon
+    ])
+      .addTo(map)
+      .bindPopup(this.object!.name)
+      .openPopup();
+  }
+
+  select_sport(sport: string) {
+
+      if (this.selected_sports.includes(sport)) {
+          this.selected_sports = this.selected_sports.filter(s => s !== sport);
+      } else {
+          this.selected_sports.push(sport);
+      }
+
+  }
+
 
 }

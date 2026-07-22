@@ -1,9 +1,71 @@
-<p>profile-component works!</p>
 
 
-TODO: profile info
+ <img [src]="user!.image" width="200"> <br>
+
+ Korisnicko ime: {{user!.username}} <br>
+ Ime: <input type="text" [(ngModel)]="user!.name"><br>
+ Prezime: <input type="text" [(ngModel)]="user!.lastname"> <br>
+ Email: <input type="email" [(ngModel)]="user!.email"> <br>
+ Kontakt telefon <input type="text" [(ngModel)]="user!.phone"> <br>
+
+
+ @if(image_change){
+    <img [src]="new_image" alt="" width="200"> <br>
+    @if (avatar){
+        <button (click)="cancel_avatar()">Otkazi avatara</button>
+    }
+    @else{
+        <input type="file" accept="image/*" (change)="image_selected($event)"> <br>
+    }
+    <button (click)="generate_avatar()">Generisi avatara</button> <br>
+    <button (click)="toggle_image_change()">Otkazi</button> <br>
+ }
+ @else{
+     <button (click) = toggle_image_change()>Promeni sliku</button> <br>
+ }
+
+Sportovi:
+<select multiple size="8">
+    @for (sport of sports; track $index) {
+        <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+    }
+</select>  
+Odabrani sportovi: 
+    @for (sport of selected_sports; track sport) {
+    {{ sport }}
+}<br>
+
+ <button (click)="save_profile()">Potvrdi promene</button>
+ {{user_msg}}
+ <hr>
 
 @if (user&&user.type == "athlete"){
+
+    <h3>Rezervacije</h3>
+    <table>
+        <tr>
+            <th (click)="sort(0)">Objekat</th>
+            <th (click)="sort(1)">Grad</th>
+            <th (click)="sort(2)">Element</th>
+            <th (click)="sort(3)">Sport</th>
+            <th (click)="sort(4)">Termin</th>
+            <th (click)="sort(5)">Status</th>
+            
+        </tr>
+    @for (reservation of reservations; track reservation){
+        <tr>
+            <td>{{reservation.facility!.name}}</td>
+            <td>{{reservation.facility!.city}}</td>
+            <td>{{reservation.court}}</td>
+            <td>{{reservation.sport}}</td>
+            <td>{{format_start_to_end(reservation)}}</td>
+            <td>{{reservation.status}}</td> 
+            @if (is_cancelable(reservation)){
+                <td><button (click)="cancel_reservation(reservation)">Otkaži</button></td>
+            }
+        </tr>
+    }
+    </table>
 
 }
 @else if (user&&user.type == "employee"){
@@ -22,7 +84,7 @@ TODO: profile info
             <td>{{object.pib}} </td>
             <td>{{object.mb}} </td>
             <td>{{object.city}}</td>
-            <td>{{object.sport}}</td>
+            <td>{{object.sports.join(', ')}}</td>
             <td><button (click) = "show_object(object)">DETALJI</button> </td>
         </tr>
     }
@@ -50,12 +112,6 @@ TODO: profile info
             Adresa: <input type="text" [(ngModel)] = new_object.address>
             Grad: <input type="text" [(ngModel)] = new_object.city> <br>
             Opis: <textarea [(ngModel)] = new_object.description></textarea> <br>
-            Sport:
-            <select size="8" [(ngModel)]="new_object!.sport">
-                @for (sport of sports; track $index) {
-                    <option [value]="sport">{{ sport }}</option>
-                }
-            </select><br>
 
             <button (click)="toggle_insert()">Otkazi</button>
             <button (click) = save()>Sacuvaj</button> 

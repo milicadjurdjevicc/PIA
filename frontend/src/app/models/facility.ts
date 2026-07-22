@@ -10,7 +10,7 @@ export class Facility {
   employee1 = ""
   employee2 = ""
   city = ""
-  location = ""
+  location = ["", ""] //latitude, longitude
   working_hours = [0,24] //[from, to]
   allowed_penalties = 1
   description = ""
@@ -18,7 +18,7 @@ export class Facility {
   gallery : string[] = [] //mozda stavi galeriju u resurs a onda za sve samo upitom dohvati iz svih resursa
   likes: Like[] = []
   comments: Comment[] = []
-  sport = ""
+  sports: string[] = []
   price = 0
   resources: Resource[] = []
 

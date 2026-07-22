@@ -1,7 +1,6 @@
 import * as express from "express";
 import FacilitytModel from "../models/facility";
 import ResourcetModel from "../models/resource";
-import { request } from "node:http";
 
 export class facilityController{
 
@@ -51,6 +50,7 @@ export class facilityController{
         try{
             let facility = req.body.facility
             facility.employee1 = req.body.user.username
+            facility.sports = []
             let msg = "OK"
 
             if (facility.pib >= 10**9 || facility.pib < 10**8){
@@ -97,9 +97,6 @@ export class facilityController{
             facility.likes = []
             facility.comments = []
 
-            facility.location =`https://www.openstreetmap.org/search?query=${encodeURIComponent(facility.address + ", " + facility.city)}`;
-                
-
             //TODO mora da se napravi i jedan teren koji je obavezan 
 
             let resource = {
@@ -110,15 +107,17 @@ export class facilityController{
                 capacity: 4,
                 id: 1,
                 name: "teren_1",
-                facility: facility.pib
+                facility: facility.pib,
+                sports: ["kosarka", "fudbal", "odbojka"],
+                gallery: []
             }
             
             facility.resources.push(resource)
+            facility.sports = resource.sports
+            facility.gallery = resource.gallery
 
             
             await ResourcetModel.insertOne(resource)
-
-            console.log(facility)
             await FacilitytModel.insertOne(facility)
 
 
@@ -176,6 +175,30 @@ export class facilityController{
             }
 
             let m = await ResourcetModel.insertOne(req.body)
+
+            //dodavanje slika u galeriju objekta
+
+            //dodavanje sportova resursa u sports objekta
+            console.log
+            let f = await FacilitytModel.findOne({pib: req.body.facility})
+            console.log(f)
+            for (let s of req.body.sports){
+                if (!f!.sports){
+                    s.sports = []
+                }
+                if (!f!.sports.includes(s)){
+                    f!.sports.push(s)
+                }
+            }
+            for (let g of req.body.gallery){
+                if (!f!.gallery){
+                    f!.gallery = []
+                }
+                if (!f!.gallery.includes(g)){
+                    f!.gallery.push(g)
+                }
+            }
+            await f!.save()
             
             let msg = await FacilitytModel.updateOne({pib: req.body.pib}, {$push: {resources: req.body}})
             if (msg){

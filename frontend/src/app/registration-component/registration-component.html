@@ -4,7 +4,7 @@
     Lozinka: <input type='password' name='lozinka' [(ngModel)]='user.password'> <br>
     Ime: <input type='text' name='ime' [(ngModel)]='user.name'> <br>
     Prezime: <input type='text' name='prezime' [(ngModel)]='user.lastname'> <br>
-    Email: <input type='text' name='email' [(ngModel)]='user.email'> <br>
+    Email: <input type='email' name='email' [(ngModel)]='user.email'> <br>
     Kontakt telefon: <input type='text' name='telefon' [(ngModel)]='user.phone'> <br>
     Slika: 
 
@@ -46,11 +46,6 @@
         Grad: <input type="text" [(ngModel)]="object.city" name="city"> <br>
         Maticni broj: <input type='text' name='maticni' [(ngModel)]="object.mb" name="mb"> <br>
         PIB: <input type='text' name='pib' [(ngModel)]="object.pib" name="pib"> <br>
-        Sport: <select size="8" [(ngModel)]="object.sport">
-            @for (sport of sports; track $index) {
-                <option [value]="sport">{{ sport }}</option>
-            }
-        </select> 
     }
 
     <input type='button' value='Registracija' (click)='register()'>

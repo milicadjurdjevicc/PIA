@@ -11,11 +11,8 @@ export class UserController {
     let password = req.body.password;
     let type = req.body.type;
 
-    console.log("username", username, "password", password, "type", type);
-
     UserModel.findOne({ username: username, password: password, type: type})
       .then((user) => {
-        console.log("user", user);
         res.json(user);
       })
       .catch((err) => console.log(err));
@@ -24,11 +21,8 @@ export class UserController {
   getUser = (req: express.Request, res: express.Response) => {
     let username = req.body.username;
 
-    console.log(username);
-
     UserModel.findOne({ username: username})
       .then((user) => {
-        console.log("user", user);
         res.json(user);
       })
       .catch((err) => console.log(err));

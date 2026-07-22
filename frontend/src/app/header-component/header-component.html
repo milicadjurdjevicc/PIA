@@ -1,16 +1,20 @@
 
 @if (user && user.type == "athlete"){
-    <a routerLink="/login" (click)="logout()">Logout</a> | 
-    <a routerLink = "/profile">Profil</a> | 
     <a routerLink = "/">Pocetna</a> |
     <a routerLink = "/ads">Oglasi</a> | 
     <a routerLink = "/shop">Katalog</a> |
-    <a routerLink = "/training">Trening</a> <br>
+    <a routerLink = "/training">Trening</a> |
+    <a routerLink = "/profile">Profil</a> |
+    <a routerLink="/login" (click)="logout()">Logout</a> 
+    <br>
 }
 @else if (user && user.type == "employee"){
-    <a routerLink="/login" (click)="logout()">Logout</a> | 
+    <a routerLink = "/shop">Katalog</a> | 
+    <a routerLink = "/calendar">Kalendar</a> |
+    <a routerLink = "/reservations">Rezervacije</a> |
     <a routerLink = "/profile">Profil</a> |
-    <a routerLink = "/shop">Katalog</a> <br>
+    <a routerLink="/login" (click)="logout()">Logout</a> 
+    <br>
 }
 @else if (user && user.type == "admin"){
     <a routerLink="/login" (click)="logout()">Logout</a> | 

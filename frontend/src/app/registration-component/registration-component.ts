@@ -110,6 +110,7 @@ export class RegistrationComponent implements OnInit{
   }
 
   async register() {
+    this.msg = ""
     if (this.user.username == "" || this.user.password == "" || this.user.type == "" || this.user.name == "" || this.user.lastname == "" || this.user.email == "" || this.user.phone == "") {
       this.msg = "Sva polja su obavezna"
       return;
@@ -200,6 +201,24 @@ export class RegistrationComponent implements OnInit{
           this.msg = "Maticni broj firme mora biti jedinstven"
           return
         }
+
+        //nadji lokaciju
+        const location = this.object.address + ", " + this.object.city;
+
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`
+        );
+
+        const data = await response.json();
+
+        if (data.length > 0) {
+          const lat = data[0].lat;
+          const lon = data[0].lon;
+
+          this.object.location[0] = lat
+          this.object.location[1] = lon
+        }
+
         this.object.price = 1000
         this.msg = await firstValueFrom(this.facilityService.insert(this.object, this.user));
         if (this.msg!=="Uspesno ubacivanje") return

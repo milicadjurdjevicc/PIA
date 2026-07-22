@@ -8,4 +8,6 @@ export class Resource{
     name = ""
     id = 0
     facility = 0
+    sports: string[] = []
+    gallery: string[] = []
 }
