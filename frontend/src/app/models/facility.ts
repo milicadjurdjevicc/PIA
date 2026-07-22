@@ -1,7 +1,6 @@
 import { Comment } from "./comment"
 import { Like } from "./like"
 import { Resource } from "./resource"
-import { User } from "./user"
 
 export class Facility {
   name = ""
@@ -19,6 +18,8 @@ export class Facility {
   gallery : string[] = [] //mozda stavi galeriju u resurs a onda za sve samo upitom dohvati iz svih resursa
   likes: Like[] = []
   comments: Comment[] = []
+  sport = ""
+  price = 0
   resources: Resource[] = []
 
 }

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Facility } from '../models/facility';
 import { User } from '../models/user';
+import { Resource } from '../models/resource';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +30,7 @@ export class FacilityService {
       facility: facility,
       user: user
     }
-    return this.http.post<Facility>(`${this.uri}/insert`,data)
+    return this.http.post<string>(`${this.uri}/insert`,data)
   }
 
   getApproved(){
@@ -45,6 +46,24 @@ export class FacilityService {
       mb: mb
     }
     return this.http.post<Facility>(`${this.uri}/getByMB`, data)
+  }
+
+  getForEmployee(username: string){
+    let data = {
+      username: username
+    }
+    return this.http.post<Facility[]>(`${this.uri}/getForEmployee`, data)
+  }
+
+  getResources(pib: number){
+    let data = {
+      pib: pib
+    }
+    return this.http.post<Resource[]>(`${this.uri}/getResources`, data)
+  }
+
+  insertResource(resource: Resource){
+    return this.http.post<string>(`${this.uri}/insertResource`, resource)
   }
 
 }

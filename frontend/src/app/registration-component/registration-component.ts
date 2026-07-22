@@ -2,10 +2,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { UserService } from '../services/user-service';
 import { FormsModule } from '@angular/forms';
 import { User } from '../models/user';
-import { first, firstValueFrom } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { SportTrainerService } from '../services/sport-trainer-service';
 import { Facility } from '../models/facility';
 import { FacilityService } from '../services/facility-service';
+import { createAvatar } from '@dicebear/core';
+import { avataaars } from '@dicebear/collection';
 
 @Component({
   selector: 'app-registration-component',
@@ -30,7 +32,6 @@ export class RegistrationComponent implements OnInit{
   selected_file: File | null = null;
   image_preview: string | null = null;
   avatar = false;
-  avatar_url = `https://api.dicebear.com/9.x/avataaars/svg?seed=${this.user.username}`;
   
   selected_sports: string[] = [];
 
@@ -64,22 +65,21 @@ export class RegistrationComponent implements OnInit{
     reader.readAsDataURL(this.selected_file);
   }
   
-  async generate_avatar(){
+  generate_avatar() {
     this.avatar = true;
-    const randomSeed = Math.random().toString(36).substring(2);
 
-    this.avatar_url= `https://api.dicebear.com/9.x/avataaars/png?seed=${randomSeed}`;
-    const response = await fetch(this.avatar_url);
-    const blob = await response.blob();
+    let old = this.image_preview
 
-    const reader = new FileReader();
+    let randomSeed = Math.random().toString(36).substring(2);
+    console.log(randomSeed)
 
-    reader.onload = () => {
-      this.image_preview = reader.result as string;
-      this.user.image = this.image_preview;
-    };
+    let avatar = createAvatar(avataaars, {
+      seed: randomSeed
+    });
 
-    reader.readAsDataURL(blob);
+    this.image_preview = avatar.toDataUri();
+    console.log(this.image_preview === old)
+    this.user.image = this.image_preview;
   }
 
   cancel_avatar(){
@@ -148,7 +148,7 @@ export class RegistrationComponent implements OnInit{
     if (this.user.type === "employee") {
 
       //proveri ispravnost svih podataka
-      if (this.object.name == "" || this.object.address == ""  || this.object.mb == "" || this.object.pib == 0) {
+      if (this.object.name == "" || this.object.address == ""  || this.object.mb == "" || this.object.pib == 0 || this.object.city === "") {
         this.msg = "Sva polja vezana za objekat su obavezna"
         return
       }
@@ -173,7 +173,7 @@ export class RegistrationComponent implements OnInit{
 
       //ako postoji, proveri da li ima oba radnika, i ako ima ne moze da se registuje novi
       if (facility){
-        if (facility.address != this.object.address || facility.location != this.object.location || facility.mb != this.object.mb){
+        if (facility.address != this.object.address || facility.location != this.object.location || facility.mb != this.object.mb || facility.city != this.object.city){
           this.msg = "Uneti podaci nisu dobri za objekat koji vec postoji sa zadatim PIB-om"
           return
         }
@@ -200,7 +200,9 @@ export class RegistrationComponent implements OnInit{
           this.msg = "Maticni broj firme mora biti jedinstven"
           return
         }
-        facility = await firstValueFrom(this.facilityService.insert(this.object, this.user));
+        this.object.price = 1000
+        this.msg = await firstValueFrom(this.facilityService.insert(this.object, this.user));
+        if (this.msg!=="Uspesno ubacivanje") return
       }
 
     }
@@ -226,7 +228,7 @@ export class RegistrationComponent implements OnInit{
           this.selected_sports.push(sport);
       }
       else{
-        alert("Mozete izabrati maksimalno 5 sportova");
+        this.msg = "Mozete izabrati maksimalno 5 sportova";
       }
 
       console.log(this.selected_sports);

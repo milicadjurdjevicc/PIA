@@ -17,7 +17,7 @@
     }
 
     @else{
-        <img [src]="avatar_url" width="200"> <br>
+        <img [src]="image_preview" width="200"> <br>
         <button (click) = "cancel_avatar()">Otkazi</button>
     }
 
@@ -41,11 +41,16 @@
     }<br>
 
     @if (user.type == "employee"){
-        <!-- TODO podaci o objektu -->
-        Naziv sportskog objekta: <input type='text' name='naziv' [(ngModel)] = object.name> <br>
-        Adresa sedista: <input type='text' name='adresa' [(ngModel)]= object.address> <br>
-        Maticni broj: <input type='text' name='maticni' [(ngModel)] = object.mb> <br>
-        PIB: <input type='text' name='pib' [(ngModel)] = object.pib> <br>
+        Naziv sportskog objekta: <input type='text' name='naziv' [(ngModel)]="object.name" name="name"> <br>
+        Adresa sedista: <input type='text' name='adresa' [(ngModel)]="object.address" name="address"> <br>
+        Grad: <input type="text" [(ngModel)]="object.city" name="city"> <br>
+        Maticni broj: <input type='text' name='maticni' [(ngModel)]="object.mb" name="mb"> <br>
+        PIB: <input type='text' name='pib' [(ngModel)]="object.pib" name="pib"> <br>
+        Sport: <select size="8" [(ngModel)]="object.sport">
+            @for (sport of sports; track $index) {
+                <option [value]="sport">{{ sport }}</option>
+            }
+        </select> 
     }
 
     <input type='button' value='Registracija' (click)='register()'>

@@ -1,6 +1,4 @@
 import mongoose from "mongoose";
-import UserModel from "../models/user";
-import user from "../models/user";
 
 const Schema = mongoose.Schema;
 
@@ -15,7 +13,12 @@ let Facility = new Schema({
     location:String,
     working_hours:Array,
     allowed_penalties:Number,
-    approved: {type: Boolean, default: false}
+    approved: {type: Boolean, default: false},
+    sport: String,
+    price: Number,
+    likes:Array,
+    comments: Array,
+    resources: Array
 });
 
 export default mongoose.model("FacilitytModel", Facility, "facilities");

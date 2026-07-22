@@ -10,7 +10,6 @@
 @else if (user && user.type == "employee"){
     <a routerLink="/login" (click)="logout()">Logout</a> | 
     <a routerLink = "/profile">Profil</a> |
-    <a routerLink = "/objects">Objekti </a> |
     <a routerLink = "/shop">Katalog</a> <br>
 }
 @else if (user && user.type == "admin"){

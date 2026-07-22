@@ -1,3 +1,70 @@
 <p>profile-component works!</p>
 
 
+TODO: profile info
+
+@if (user&&user.type == "athlete"){
+
+}
+@else if (user&&user.type == "employee"){
+    <hr>
+    <table>
+        <tr>
+            <th>Naziv objekta</th>
+            <th>PIB</th>
+            <th>Maticni broj</th>
+            <th>Grad</th>
+            <th>Sportovi</th>
+        </tr>
+    @for (object of owned_objects; track object.pib){
+        <tr>
+            <td>{{object.name}} </td>
+            <td>{{object.pib}} </td>
+            <td>{{object.mb}} </td>
+            <td>{{object.city}}</td>
+            <td>{{object.sport}}</td>
+            <td><button (click) = "show_object(object)">DETALJI</button> </td>
+        </tr>
+    }
+    </table>
+
+    <!-- unosenje novog objekta -->
+     <hr>
+
+    @if (insert){
+
+        @if (json){
+            <input type="file" accept=".json,application/json" (change)="file_selected($event)">
+            <button (click)="toggle_json()">Otkazi</button>
+            <button (click) = save_json()>Sacuvaj</button> <br>
+            {{msg}}
+        }
+        @else{
+
+            Naziv: <input type="text" [(ngModel)] = new_object.name> <br>
+            PIB: <input type="number" [(ngModel)] = new_object.pib> <br>
+            Maticni broj: <input type = "text" [(ngModel)] = new_object.mb> <br>
+            Radno vreme od: <input type="number" [(ngModel)] = new_object.working_hours[0]> do: <input type="number" [(ngModel)] = new_object.working_hours[1]> <br>
+            Cena po satu: <input type="number" [(ngModel)]=new_object.price> <br>
+            Dozvoljen broj nepojavljivanja : <input type="number" [(ngModel)]=new_object.allowed_penalties> <br>
+            Adresa: <input type="text" [(ngModel)] = new_object.address>
+            Grad: <input type="text" [(ngModel)] = new_object.city> <br>
+            Opis: <textarea [(ngModel)] = new_object.description></textarea> <br>
+            Sport:
+            <select size="8" [(ngModel)]="new_object!.sport">
+                @for (sport of sports; track $index) {
+                    <option [value]="sport">{{ sport }}</option>
+                }
+            </select><br>
+
+            <button (click)="toggle_insert()">Otkazi</button>
+            <button (click) = save()>Sacuvaj</button> 
+            <button (click) = toggle_json()>Uvezi objekat</button>
+            {{msg}}
+        }
+
+    }
+    @else{
+        <button (click) = "toggle_insert()">Ubaci novi objekat</button>
+    }
+}

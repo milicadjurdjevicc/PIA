@@ -28,5 +28,5 @@ export const routes: Routes = [
     {path: "ads", component:AdComponent},
     {path: "shop", component:ShopComponent},
     {path: "training", component: TrainigComponent},
-    {path: "objects", component: ObjectComponent}
+    {path: "object", component: ObjectComponent}
 ];

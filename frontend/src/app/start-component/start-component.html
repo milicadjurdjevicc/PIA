@@ -1,8 +1,75 @@
-<p>start-component works!</p>
 
-<br>
+<p>U sistemu postoji cak {{all_facilities.length}} aktivnih sportskih objekata</p>
+<hr>
 
-OBJEKTI:
-@for (facility of facilities; track facility.pib){
-    {{facility}}
+TOP 3 LAJKOVANA OBJEKTA:
+
+@if (all_facilities.length > 0){
+    1:  {{liked_facilities[0].name}} <br>
+    PIB: {{liked_facilities[0].pib}} <br>
+    Maticni broj: {{liked_facilities[0].mb}} <br>
+    Adresa: {{liked_facilities[0].address}} <br>
+    Grad: {{liked_facilities[0].city}} <br>
 }
+@if (all_facilities.length > 1){
+    2:  {{liked_facilities[1].name}} <br>
+    PIB: {{liked_facilities[1].pib}} <br>
+    Maticni broj: {{liked_facilities[1].mb}} <br>
+    Adresa: {{liked_facilities[1].address}} <br>
+    Grad: {{liked_facilities[1].city}} <br> 
+}
+
+@if (all_facilities.length > 2){
+    3:  {{liked_facilities[2].name}} <br>
+    PIB: {{liked_facilities[2].pib}} <br>
+    Maticni broj: {{liked_facilities[2].mb}} <br>
+    Adresa: {{liked_facilities[2].address}} <br>
+    Grad: {{liked_facilities[2].city}} <br>
+}
+
+ <hr>
+ <br>
+
+PRETRAGA:
+Naziv: <input type="text" [(ngModel)]="search_text"> | 
+Gradovi: 
+<select multiple>
+    @for (city of cities; track $index) {
+        <option [value]="city" (click)="select_city(city)">{{ city }}</option>
+    }
+</select> | 
+Sport:
+<select size="8" [(ngModel)]="selected_sport">
+    @for (sport of sports; track $index) {
+        <option [value]="sport">{{ sport }}</option>
+    }
+</select>  |
+<select name="open" [(ngModel)]="type">
+    <option value="open">Otvoren</option>
+    <option value="closed">Zatvoren</option>
+</select>|
+<button (click) = "search()">Prikazi</button>
+
+@for (city of selected_cities; track $index){
+    {{city}} 
+}
+
+
+<hr>
+ 
+<table>
+    <tr>
+        <th (click) = "sort(0)">NAZIV</th>
+        <th (click) = "sort(1)">GRAD</th>
+        <th (click) = "sort(2)">SPORT</th>
+        <th></th>
+    </tr>
+    @for (f of facilities; track f.pib){
+        <tr>
+            <td>{{f.name}}</td>
+            <td>{{f.city}}</td>
+            <td>{{f.sport}}</td>
+            <td><button (click) = "details(f)">Detalji</button></td>
+        </tr>
+    }
+</table>

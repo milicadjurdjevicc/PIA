@@ -26,5 +26,17 @@ facilityRouter
     .route("/getByMB")
     .post((req, res) => new facilityController().getByMB(req, res))
 
+facilityRouter
+    .route("/getForEmployee")
+    .post((req, res) => new facilityController().getForEmployee(req, res))
+
+facilityRouter
+    .route("/getResources")
+    .post((req, res) => new facilityController().getResources(req, res))
+
+facilityRouter
+    .route("/insertResource")
+    .post((req, res) => new facilityController().insertResource(req, res))
+
 
 export default facilityRouter;

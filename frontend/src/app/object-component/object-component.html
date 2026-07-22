@@ -1,2 +1,55 @@
-<p>object-component works!</p>
+
+Objekat: {{object!.name}} <br>
+
+
+PIB: {{object!.pib}} <br>
+Maticni broj: {{object!.mb}} <br>
+Adresa: {{object!.address}} <br>
+Grad: {{object!.city}} <br>
+
+Sport: {{object!.sport}}<br>
+@if (user && user.type == "employee"){
+    Dozvoljen broj nepojavljivanja : <input type="number" [(ngModel)]="object!.allowed_penalties"> <br>
+    Radno vreme od: <input type="number" [(ngModel)]="object!.working_hours[0]"> do: <input type="number" [(ngModel)]="object!.working_hours[1]"> <br>
+    Cena po satu: <input type="number" [(ngModel)]="object!.price"> <br>
+    <button (click) = save()>SACUVAJ PROMENE</button>
+}
+@else{
+    Dozvoljen broj nepojavljivanja : {{object!.allowed_penalties}} <br>
+    Radno vreme od: {{object!.working_hours[0]}} do: {{object!.working_hours[1]}} <br>
+    Cena po satu: {{object!.price}} <br>
+    Svidjanja: {{likes}} nesvidjanja: {{dislikes}}
+}
+
+<hr>
+Elementi: <br>
+
+@for (r of resources; track r.id){
+    {{r.name}} - {{r.type}} <br>
+    Kapacitet: {{r.capacity}} <br>
+    {{r.description}} <br>
+    <hr>
+}
+
+<hr>
+
+@if (user && user.type == "employee"){
+<button (click) = toggle_adding()>Dodajte novi element</button> <br>
+    @if (adding){
+        Dodavanje novog elementa: <br>
+        Ime: <input type="text" [(ngModel)]='new_resource.name'><br> 
+        Tip: <select name="tip" [(ngModel)]='new_resource.type'>
+            <option value="teren">Teren</option>
+            <option value="hala">Hala</option>
+            <option value="dvorana">Dvorana</option>
+        </select> <br>
+        Kapacitet: <input type="number" [(ngModel)]="new_resource.capacity"><br>
+        Opis: <textarea [(ngModel)]="new_resource.description"></textarea><br>
+        <button (click) = "toggle_adding()">Otkazi</button>
+        <button (click) = "save_resource()">Sacuvaj</button> <br>
+        {{msg}}
+    }
+}
+
+
 
