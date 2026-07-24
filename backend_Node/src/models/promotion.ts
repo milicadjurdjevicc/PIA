@@ -8,7 +8,10 @@ let Promotion = new Schema({
   valid_to: Date,
   discount_type: String,
   discount: Number,
-  sport: String
+  sport: String,
+  facility: Number, //pib
+  facility_name: String
+
 });
 
 export default mongoose.model("PromotionModel", Promotion, "promotions");

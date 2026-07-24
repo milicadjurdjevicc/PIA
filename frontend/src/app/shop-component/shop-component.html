@@ -1,2 +1,184 @@
-<p>shop-component works!</p>
+
+@if (user && user.type == "employee"){
+    <a (click) = "change_page('products')">proizvodi</a> |
+    <a (click) = "change_page('promotions')">promocije</a> |
+    <a (click) = "change_page('orders')">narudzbine</a> 
+    <br> <hr>
+
+    @if (page === "products"){
+        @if (!insert){
+            <button (click) = "toggle_insert()">Dodajte novi proizvod</button> <br>
+        }
+        @else{
+            UNOSENJE PROIZVODA: <br>
+            Ime: <input type="text" [(ngModel)]='new_product.name'><br>
+            Cena: <input type="number" [(ngModel)]='new_product.price'><br>
+            Sport: <select multiple size="8" name="sport">
+                @for (sport of sports; track $index) {
+                    <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+                }
+                </select> <br>
+            Kolicina: <input type="number" [(ngModel)]="new_product.availability"><br>
+            Objekat: <select [(ngModel)]="new_product.facility_name" name="facility">
+                @for (facility of facilities; track $index) {
+                    <option [value]="facility.name">{{ facility.name }}</option>
+                }
+                </select> <br>
+            Slika: <input type="file" accept="image/*" (change)="image_selected($event)"> <br>
+            @if (image_preview){
+                <img [src]="image_preview" alt="" width="200"> <br>
+            }
+            <button (click) = "save_product()">Sacuvaj</button> <br>
+            {{msg}}
+            <hr>
+        }
+        PROIZVODI: <br>
+        @for (product of products; track $index) {
+            <img [src]="product.picture" width="200"> <br>
+            <p>{{product.name}} - {{product.sport}} - {{product.facility_name}}</p>
+            @if (selected_product === product){
+                Zalihe: <input type="number" [(ngModel)]="product.availability" name="availability"> | 
+                Cena: <input type="number" [(ngModel)]="product.price" name="price"> | 
+                <button (click) = "update_product(product)">Sacuvaj</button> <br> <hr>
+            }
+            @else{
+                Zalihe: {{product.availability}} | Cena: {{product.price}} | 
+                <button (click) = "edit_product(product)">Izmeni</button> <br> <hr>
+            }
+        }
+
+    }
+
+    @if (page === "promotions"){
+        @if (!insert){
+            <button (click) = "toggle_insert()">Dodajte novu promociju</button> <br>
+        }
+        @else{
+            NOVA PROMOCIJA: <br>
+            Ime: <input type="text" [(ngModel)]='new_promotion.name'><br>
+            Tip popusta: <select [(ngModel)]="new_promotion.discount_type" name="discount_type">
+                <option value="fixed">Fiksni iznos</option>
+                <option value="percentage">Procenat</option>
+            </select> <br>
+            Vrednost popusta: <input type="number" [(ngModel)]="new_promotion.discount"><br>
+            Sport: <select size="8" name="sport" [(ngModel)]="new_promotion.sport">
+                @for (sport of sports; track $index) {
+                    <option [value]="sport">{{ sport }}</option>
+                }
+                </select> <br>
+            Objekat: <select [(ngModel)]="new_promotion.facility_name" name="facility">
+                @for (facility of facilities; track $index) {
+                    <option [value]="facility.name">{{ facility.name }}</option>
+                }
+                </select> <br>
+            Period vazenja od: <input type="date" [(ngModel)]="date_from" name="start_date">
+            do: <input type="date" [(ngModel)]="date_to" name="end_date"><br>
+            <button (click) = "save_promotion()">Sacuvaj</button> <br>
+            {{msg}}
+        }
+        <hr>
+        PROMOCIJE
+        @for (promotion of promotions; track $index) {
+            <p>{{promotion.name}} - {{promotion.facility_name}}</p> <br>
+            @if (selected_promotion === promotion){
+                Sport: <select size="8" name="sport" [(ngModel)]="promotion.sport">
+                    @for (sport of sports; track $index) {
+                        <option [value]="sport">{{ sport }}</option>
+                    }
+                    </select> <br>
+                Tip popusta: <select [(ngModel)]="promotion.discount_type" name="discount_type">
+                    <option value="fixed">Fiksni iznos</option>
+                    <option value="percentage">Procenat</option>
+                </select> <br>
+                Vrednost popusta: <input type="number" [(ngModel)]="promotion.discount"><br>
+                Period vazenja od: <input type="date" [(ngModel)]="date_from" name="start_date">
+                do: <input type="date" [(ngModel)]="date_to" name="end_date"><br>
+                <button (click) = "update_promotion(promotion)">Sacuvaj</button>
+            }
+            @else{
+                Sport: {{promotion.sport}} <br>
+                Tip popusta: {{promotion.discount_type}} <br>
+                Vrednost popusta: {{promotion.discount}} <br>
+                Period vazenja od: {{promotion.valid_from | date}} do: {{promotion.valid_to | date}} <br>
+                <button (click) = "edit_promotion(promotion)">Izmeni</button> <br>
+            }
+            <hr>
+        }
+    }
+
+    @if (page === "orders"){
+        NARUDZBINE:
+        @for (order of orders; track $index){
+            {{order.user}} - {{order.facility_name}} :
+            @for (item of order.items; track item.name){
+                <img [src]="item.picture" width="200"> <br>
+                {{item.name}} - {{item.sport.join(', ')}} <br>
+                Pojedinacna cena: {{item.price}} | Kolicina: {{item.count}} <br>
+                Cena: {{item.price * item.count}} <br>
+                Status: {{order.status}}
+            }
+            @if (order.status === "poruceno"){
+                <button (click) = "update_order_status(order, 'prihvaceno')">Prihvati</button>
+            }
+            @if (order.status === "prihvaceno"){
+                <button (click) = "update_order_status(order, 'preuzeto')">Zavrsi</button>
+            }
+            @if (order.status != "preuzeto" && order.status != "otkazano"){
+                <button (click) = "update_order_status(order, 'otkazano')">Otkazi</button>
+            }
+            <hr>
+        }
+        
+    }
+}
+@else{
+    <a (click) = "change_page('catalog')">Katalog</a> | 
+    <a (click) = "change_page('basket')">Korpa</a>
+    <hr>
+    @if (page === "catalog"){
+        <!-- forma za pretrazicanje po sportu-->
+         Sportovi:
+        <select multiple size="8" name="sport">
+            @for (sport of sports; track $index) {
+                <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+            }
+        </select> <br>
+        Odabrano: {{selected_sports.join(', ')}} <br>
+        <button (click) = "filter_by_sport()">Primeni filter</button>
+        <hr>
+        @for (product of products; track $index) {
+            <img [src]="product.picture" width="200"> <br>
+            {{product.name}} - {{product.sport.join(', ')}} - {{product.facility_name}}
+            Cena: 
+            @if (product.discounted_price > 0){ {{ product.discounted_price }} }
+            @else { {{ product.price }} } 
+            | Zalihe: {{product.availability}} <br>
+            Kolicina: <input #quantity type="number" name="quantity"> 
+            <button (click) = "add_to_basket(product, quantity)">Dodaj</button> <br> <hr>
+        }
+    }
+    @else{
+        @for (order of basket; track order.facility){
+            {{order.facility_name}} :
+            @for (item of order.items; track item.name){
+                <img [src]="item.picture" width="200"> <br>
+                {{item.name}} - {{item.sport.join(', ')}} <br>
+                Pojedinacna cena: {{item.price}} | 
+                @if (edit){
+                    Kolicina: <input type="number" #quantity> 
+                    <button (click) = "update_basket(quantity, item, order.facility)">Potvrdi</button> 
+                }
+                @else{
+                    Kolicina: {{item.count}} 
+                    <button (click) = "edit = true">Izmeni kolicinu</button>
+                }
+                <br>
+                Cena: {{item.price * item.count}} <br> <hr>
+            }
+            <hr>
+        }
+        Ukupna cena: {{basket_price()}}<br>
+        <button (click) = "order_items()">Naruci</button>
+    }
+}
 

@@ -9,10 +9,13 @@ import { SportTrainerService } from '../services/sport-trainer-service';
 import { Router } from '@angular/router';
 import { ReservationService } from '../services/reservation-service';
 import { Reservation } from '../models/reservation';
+import { Promotion } from '../models/promotion';
+import { CatalogService } from '../services/catalog-service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-start-component',
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe],
   templateUrl: './start-component.html',
   styleUrl: './start-component.css',
 })
@@ -23,6 +26,7 @@ export class StartComponent implements OnInit{
   reservationService = inject(ReservationService)
   stService = inject(SportTrainerService)
   router = inject(Router)
+  catalogService = inject(CatalogService)
 
   facilities: Facility [] = []
   liked_facilities: Facility[] = []
@@ -31,6 +35,7 @@ export class StartComponent implements OnInit{
 
   cities: string[] = []
   sports: string[] = []
+  promotions: Promotion[] = []
 
   sorting = [1, 1, 1]
 
@@ -49,6 +54,7 @@ export class StartComponent implements OnInit{
       likes: f.likes.filter(like => like.positive)
     }));
     this.liked_facilities.sort((a, b)=> {return a.likes.length - b.likes.length})
+    this.liked_facilities = this.liked_facilities.slice(0, 3)
     
     for (let f of this.all_facilities){
       if (!this.cities.includes(f.city)) this.cities.push(f.city)
@@ -60,6 +66,9 @@ export class StartComponent implements OnInit{
     }
 
     this.user = JSON.parse(localStorage.getItem("user") || "null")
+
+    this.promotions = await firstValueFrom(this.catalogService.getPromotions())
+    this.promotions = this.promotions.slice(0, 3)
   }
 
   logout(){

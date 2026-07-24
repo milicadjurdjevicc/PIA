@@ -3,7 +3,9 @@ import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
 let Item = new Schema({
-  product_id: Number,
+  name: String,
+  picture: String,
+  sport: Array,
   count: Number,
   price: Number
 });

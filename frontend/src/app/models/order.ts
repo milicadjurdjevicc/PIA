@@ -1,8 +1,9 @@
 import { Item } from "./item";
-import { User } from "./user";
 
 export class Order{
-    user: User | null = null
+    user = "" //username
     status = "" // in progress/ ordered / picked up / cancelled
     items: Item[] = []
+    facility = 0 //pib
+    facility_name = ""
 }

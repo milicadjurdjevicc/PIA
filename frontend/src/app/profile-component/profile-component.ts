@@ -11,6 +11,8 @@ import { avataaars } from '@dicebear/collection';
 import { UserService } from '../services/user-service';
 import { Reservation } from '../models/reservation';
 import { ReservationService } from '../services/reservation-service';
+import { CatalogService } from '../services/catalog-service';
+import { Order } from '../models/order';
 
 @Component({
   selector: 'app-profile-component',
@@ -45,6 +47,9 @@ export class ProfileComponent implements OnInit {
   stService = inject(SportTrainerService)
   userService = inject(UserService)
   reservationService = inject(ReservationService)
+  catalogService = inject(CatalogService)
+
+  orders: Order[] = []
 
   async ngOnInit(){
     this.user = JSON.parse(localStorage.getItem('user') || 'null');
@@ -65,6 +70,9 @@ export class ProfileComponent implements OnInit {
 
     this.reservations = await firstValueFrom(this.reservationService.getForUser(this.user.username))
     console.log(this.reservations)
+
+    this.orders = await firstValueFrom(this.catalogService.getOrders())
+    this.orders = this.orders.filter(o=>o.user === this.user!.username)
   }
 
   logout(){
@@ -316,6 +324,17 @@ export class ProfileComponent implements OnInit {
   check_passed(date: Date){
     let now = new Date()
     return new Date(date).getTime() < now.getTime()
+  }
+
+  async cancel_order(order: Order){
+    order.status = "otkazano"
+    let products = await firstValueFrom(this.catalogService.getProducts())
+    for (let item of order.items){
+      let product = products.find(p=>p.name === item.name && p.facility === order.facility)
+      product!.availability += item.count
+      await firstValueFrom(this.catalogService.updateProduct(product!))
+    }
+    await firstValueFrom(this.catalogService.updateOrder(order))
   }
 }
 

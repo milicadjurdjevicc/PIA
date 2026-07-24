@@ -2,7 +2,8 @@
 
    @if (user && user.type == "athlete"){
     <a (click) = "change_page('data')">podaci</a> | 
-    <a (click) = "change_page('reservations')">rezervacije</a> <br>
+    <a (click) = "change_page('reservations')">rezervacije</a> |
+    <a (click) = "change_page('orders')">porudzbine</a><br>
 
   }
 
@@ -89,6 +90,35 @@
             </tr>
         }
         </table>
+    }
+    @else if (page === "orders"){
+        <h3>Porudzbine</h3>
+        <table>
+            <tr>
+                <th>Objekat</th>
+                <th>Proizvod</th>
+                <th>Kolicina</th>
+                <th>Cena po komadu</th>
+                <th>Ukupna cena</th>
+                <th>Status</th>
+            </tr>
+        @for (order of orders; track $index){
+            @for (item of order.items; track item.name){
+                <tr>
+                    <td>{{order.facility}}</td>
+                    <td>{{item.name}}</td>
+                    <td>{{item.count}}</td>
+                    <td>{{item.price}}</td>
+                    <td>{{item.count * item.price}}</td>
+                    <td>{{order.status}}</td>
+                    @if (order.status != "isporuceno" && order.status != "otkazana"){
+                        <td><button (click)="cancel_order(order)">Otkaži</button></td>
+                    }
+                </tr>
+            }
+        }
+        </table>
+
     }
 
 }

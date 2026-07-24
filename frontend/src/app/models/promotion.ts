@@ -7,5 +7,7 @@ export class Promotion{
     valid_to = new Date()
     discount_type = "" //absolute/percentage
     discount = 0 
-    sport: Sport | null = null
+    sport = ""
+    facility = 0 //pib
+    facility_name = ""
 }
