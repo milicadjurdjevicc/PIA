@@ -62,6 +62,9 @@ Elementi: <br>
 }
 
 @if (user && user.type == "athlete"){
+    @if (can_like){
+        <button (click) = "like()">Svidjanje</button> | <button (click) = "like(false)">Nesvidjanje</button> <br>
+    }
     @if(is_banned){
         <p>Vama je zabranjena rezervacija  u ovom objektu.</p>
     }
@@ -71,7 +74,16 @@ Elementi: <br>
     }
     
     <hr>
+    @if (can_comment){
+        <form>
+            <textarea [(ngModel)]="new_comment" placeholder="Dodajte komentar..." name="comment"></textarea>
+            <button type="submit" (click) = "comment()">Postavi</button>
+        </form>
+    }
     KOMENTARI:
+    @for (comment of object!.comments; track $index) {
+        <p [class.my-comment]="comment.username === user.username">{{comment.username}}: {{comment.text}}</p>
+    }
     <hr>
     GALERIJA:
     @for (image of object!.gallery; track image) {

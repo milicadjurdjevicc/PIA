@@ -10,6 +10,7 @@ import * as L from 'leaflet';
 import { AthleteCalendatComponent } from '../athlete-calendat-component/athlete-calendat-component';
 import { SportTrainerService } from '../services/sport-trainer-service';
 import { ReservationService } from '../services/reservation-service';
+import { Comment } from '../models/comment';
 
 @Component({
   selector: 'app-object-component',
@@ -31,6 +32,11 @@ export class ObjectComponent implements OnInit {
   selected_sports: string[] = []
   is_banned = false
 
+  can_comment = false
+  can_like = true
+  new_comment = ""
+  comments: Comment[] = []
+
   router = inject(Router)
   facilityService = inject(FacilityService)
   stService = inject(SportTrainerService)
@@ -46,6 +52,8 @@ export class ObjectComponent implements OnInit {
       this.dislikes = this.object.likes.filter(l=>!l.positive).length
     }
 
+    localStorage.removeItem('trainer');
+
     let sports = await firstValueFrom(this.stService.getSports())
     for (let s of sports){
       this.sports.push(s.name)
@@ -58,6 +66,21 @@ export class ObjectComponent implements OnInit {
       reservations = reservations.filter(r=>r.facility.pib === this.object!.pib && r.status === "odbijena")
       this.is_banned = reservations.length >= this.object!.allowed_penalties
     }
+
+    if (!this.user || this.user.type !== "athlete" ||!this.object) {
+      this.can_comment = false
+      return
+    }
+    let reservations = await firstValueFrom(this.reservationService.getForUser(this.user.username))
+    reservations = reservations.filter(r=> r.facility.pib === this.object!.pib)
+    let numOfReservations = reservations.length
+    if (numOfReservations > 0) this.can_like = true
+    let numOfComments = this.object!.comments.filter(c=>c.username === this.user!.username).length
+    console.log(numOfReservations, " ", numOfComments)
+    if (numOfReservations > numOfComments) this.can_comment = true
+    
+    this.comments = this.object!.comments.sort((a,b)=>new Date(b.date).getTime() - new Date(a.date).getTime())
+    this.comments = this.comments.slice(0, 5)
   }
 
   logout(){
@@ -138,5 +161,36 @@ export class ObjectComponent implements OnInit {
 
   }
 
+  async like(vote: boolean = true){
+    let like = {
+      username: this.user!.username,
+      positive: vote
+    }
+
+    let existing_like = this.object!.likes.find(l=>l.username === this.user!.username)
+    if (existing_like){
+      existing_like.positive = vote
+    }
+    else{
+      this.object!.likes.push(like)
+    }
+
+    await firstValueFrom(this.facilityService.update(this.object!))
+
+
+    this.ngOnInit()
+  }
+
+  async comment(){
+    let comment = {
+      username: this.user!.username,
+      text: this.new_comment,
+      date: new Date()
+    }
+    this.object!.comments.push(comment)
+    this.new_comment = ""
+    await firstValueFrom(this.facilityService.update(this.object!))
+    this.ngOnInit()
+  }
 
 }
