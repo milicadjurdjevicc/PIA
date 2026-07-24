@@ -29,6 +29,7 @@ export class ProfileComponent implements OnInit {
   sports: string[] = []
   json_file = null
   reservations: Reservation[] = []
+  page = "data"
 
   sorting = [1,1,1,1,1, 1]
 
@@ -306,6 +307,15 @@ export class ProfileComponent implements OnInit {
       }
     }
     this.sorting[index] *= -1
+  }
+
+  change_page(page: string){
+    this.page = page
+  }
+
+  check_passed(date: Date){
+    let now = new Date()
+    return new Date(date).getTime() < now.getTime()
   }
 }
 

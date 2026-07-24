@@ -38,6 +38,10 @@ export class SportTrainerService {
     }
     return this.http.post<Trainer>(`${this.uri}/existTrainer`, data)
   }
+
+  getActiveTrainers(){
+    return this.http.get<Trainer[]>(`${this.uri}/getActiveTrainers`)
+  }
   
   
 }

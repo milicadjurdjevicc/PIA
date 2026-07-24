@@ -11,7 +11,9 @@
 
 	@if (resources.length > 0) {
 		<div class="resource-row">
-			<button type="button" class="resource-arrow" (click)="previousResource()" aria-label="Prethodni element">&#8249;</button>
+            @if (!trainer){
+                <button type="button" class="resource-arrow" (click)="previousResource()" aria-label="Prethodni element">&#8249;</button>
+            }
 
 			<div class="resource-card">
 				<span class="resource-label">Element</span>
@@ -21,7 +23,10 @@
 				}
 			</div>
 
-			<button type="button" class="resource-arrow" (click)="nextResource()" aria-label="Sledeći element">&#8250;</button>
+            @if (!trainer){
+                <button type="button" class="resource-arrow" (click)="nextResource()" aria-label="Sledeći element">&#8250;</button>
+            }
+			
 		</div>
 	}
 
@@ -96,11 +101,18 @@
             </div>
 
             <div class="field">
-                Sport: <select size="8" [(ngModel)]="reservation_sport" name="sport">
-                    @for (sport of selected_resource.sports; track $index) {
-                        <option [value]="sport">{{ sport }}</option>
-                    }
-                </select><br>
+                Sport: 
+                @if (trainer){
+                    <input type="text" [value]="trainer.specialization" readonly>
+                }
+                @else{
+                    <select size="8" [(ngModel)]="reservation_sport" name="sport">
+                        @for (sport of selected_resource.sports; track $index) {
+                            <option [value]="sport">{{ sport }}</option>
+                        }
+                    </select><br>
+                }
+                
             </div>
         </div>
 

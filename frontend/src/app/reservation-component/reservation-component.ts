@@ -21,12 +21,13 @@ export class ReservationComponent implements OnInit {
 
   async ngOnInit(){
     this.user = JSON.parse(localStorage.getItem('user') || 'null');
-    if (!this.user){
+    if (!this.user || this.user.type !== "employee"){
       this.router.navigate(['/']);
       return 
     }
     this.reservations = await firstValueFrom(this.reservationService.getForEmployee(this.user.username))
     console.log(this.reservations)
+    this.reservations = this.reservations.filter(r => r.type == "reservation")
   }
 
   async confirm_reservation(reservation: Reservation){

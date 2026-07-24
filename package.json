@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@fullcalendar/angular": "^7.0.1"
+  }
+}

@@ -7,6 +7,8 @@ import { Reservation } from '../models/reservation';
 import { ReservationService } from '../services/reservation-service';
 import { SportTrainerService } from '../services/sport-trainer-service';
 import { Resource } from '../models/resource';
+import { Trainer } from '../models/trainer';
+import { FacilityService } from '../services/facility-service';
 
 type SlotState = 'free' | 'busy' | 'selected';
 
@@ -32,6 +34,7 @@ export class AthleteCalendatComponent implements OnInit {
   router = inject(Router)
   reservationService = inject(ReservationService)
   stService = inject(SportTrainerService)
+  facilittyService = inject(FacilityService)
 
   object: Facility | null = null
   week_start = this.getWeekStart(new Date())
@@ -48,6 +51,7 @@ export class AthleteCalendatComponent implements OnInit {
   form_msg = ''
   submitting = false
   sports: string[] = []
+  trainer: Trainer | null = null
 
   private occupiedSlots = new Set<string>()
 
@@ -57,6 +61,8 @@ export class AthleteCalendatComponent implements OnInit {
       this.router.navigate([''])
       return
     }
+
+    this.trainer = JSON.parse(localStorage.getItem('trainer') || 'null')
 
     let sports = await firstValueFrom(this.stService.getSports())
     for (let s of sports){
@@ -82,6 +88,12 @@ export class AthleteCalendatComponent implements OnInit {
 
     this.selected_resource_index = 0
     this.selected_resource = this.resources[this.selected_resource_index] ?? null
+    if (this.trainer){
+      this.object = await firstValueFrom(this.facilittyService.find(this.trainer.facility_pib))
+      console.log(this.object)
+      this.selected_resource = this.object.resources.find(r => r.name === this.trainer!.court!.name) !
+
+    }
     this.hours = this.buildHours()
     this.refreshWeek()
     await this.loadReservations()
@@ -179,7 +191,10 @@ export class AthleteCalendatComponent implements OnInit {
       return
     }
 
-    const sport = this.reservation_sport.trim()
+    let sport = this.reservation_sport.trim()
+    if (this.trainer){
+      sport = this.trainer.specialization
+    }
     if (!sport) {
       this.form_msg = 'Unesite sport za rezervaciju.'
       return
@@ -197,7 +212,7 @@ export class AthleteCalendatComponent implements OnInit {
     this.form_msg = ''
 
     try {
-      const payload: Reservation = {
+      let new_reservation: Reservation = {
         user: user.username,
         facility: this.object,
         date,
@@ -209,7 +224,13 @@ export class AthleteCalendatComponent implements OnInit {
         trainer: null,
       }
 
-      const response = await firstValueFrom(this.reservationService.reserve(payload))
+      if (this.trainer){
+        new_reservation.trainer = this.trainer
+        new_reservation.type = 'training'
+        new_reservation.status=  ""
+      }
+
+      const response = await firstValueFrom(this.reservationService.reserve(new_reservation))
 
       if (response === 'OK') {
         this.reservation_sport = ''

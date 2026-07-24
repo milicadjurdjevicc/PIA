@@ -16,7 +16,7 @@ RAD SA TRENERIMA <br>
     
     @if (trainer == selected_trainer){
         Ime: {{trainer.name}} <br>
-        PIB objekta: {{trainer.facility}} <br>
+        PIB objekta: {{trainer.facility_pib}} <br>
         Ocena: <input type="number" [(ngModel)] = trainer.grade>  | 
         Cena: <input type = "number" [(ngModel)] = trainer.price> <br>
         Specijalizacija: {{trainer.specialization}} <br>
@@ -27,8 +27,8 @@ RAD SA TRENERIMA <br>
         <button (click) = "select_trainer(trainer)">IZMENI</button> 
     }
     <button (click) = toggle_active(trainer)>
-        @if (trainer.active){AKTIVIRAJ}
-        @else {DEAKTIVIRAJ}</button>
+        @if (trainer.active){DEAKTIVIRAJ}
+        @else {AKTIVIRAJ}</button>
     <hr>
 
  }
@@ -39,18 +39,15 @@ RAD SA TRENERIMA <br>
 
 Ime: <input type="text" [(ngModel)] = new_trainer.name> <br>
 PIB objekta <input type = "number" [(ngModel)] = new_trainer_facility_pib><br>
+Ime sale u objektu <input type = "text" [(ngModel)] = new_trainer_court><br>
 cena: <input type="number" [(ngModel)] = new_trainer.price><br>
 ocena: <input type="number" [(ngModel)] = new_trainer.grade><br>
 Specijalizacija:
-<select multiple size="8">
-    @for (sport of sports; track $index) {
-        <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+<select size="8" [(ngModel)] = new_trainer.specialization>
+    @for (sport of sports; track sport) {
+        <option [value]="sport">{{ sport }}</option>
     }
 </select>  
-Odabrani sportovi: 
-    @for (sport of new_trainer.specialization; track sport) {
-    {{ sport }}
-}<br>
 
 <button (click) = "insert_trainer()">SACUVAJ</button>
 

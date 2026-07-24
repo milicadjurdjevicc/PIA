@@ -1,1 +1,36 @@
-<p>trainig-component works!</p>
+PRETRAGA: 
+<input type="text" [(ngModel)] = trainer_object placeholder = "Ime objekta"> 
+<input type="text" [(ngModel)] = trainer_sport placeholder = "Sport">
+
+
+TRENERI:
+
+<table>
+    <tr>
+        <th>Ime</th>
+        <th>Objekat</th>
+        <th>Grad</th>
+        <th>Specijalizacija</th>
+        <th>Cena</th>
+        <th>Ocena</th>
+    </tr>
+    @for (trainer of trainers; track trainer){
+        <tr>
+            <td>{{trainer.name}}</td>
+            <td>{{trainer.facility_name}}</td>
+            <td>{{trainer.facility_city}}</td>
+            <td>{{trainer.specialization}}</td>
+            <td>{{trainer.price}}</td>
+            <td>{{trainer.grade}}</td> 
+            <td><button (click)="book_trainer(trainer)">Rezerviši</button></td>
+        </tr>
+    }
+</table>
+
+@if (booking_trainer) {
+
+    REZERVACIJA TRENERA:
+    <app-athlete-calendat-component></app-athlete-calendat-component>
+
+
+}

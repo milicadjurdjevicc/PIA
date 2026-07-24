@@ -1,71 +1,95 @@
 
 
- <img [src]="user!.image" width="200"> <br>
+   @if (user && user.type == "athlete"){
+    <a (click) = "change_page('data')">podaci</a> | 
+    <a (click) = "change_page('reservations')">rezervacije</a> <br>
 
- Korisnicko ime: {{user!.username}} <br>
- Ime: <input type="text" [(ngModel)]="user!.name"><br>
- Prezime: <input type="text" [(ngModel)]="user!.lastname"> <br>
- Email: <input type="email" [(ngModel)]="user!.email"> <br>
- Kontakt telefon <input type="text" [(ngModel)]="user!.phone"> <br>
+  }
+
+ <!-- heder samo za profil, jer ima prilico mnogo elemenata koji se prikazuju na profilu -->
 
 
- @if(image_change){
-    <img [src]="new_image" alt="" width="200"> <br>
-    @if (avatar){
-        <button (click)="cancel_avatar()">Otkazi avatara</button>
+@if (page == "data"){
+     <img [src]="user!.image" width="200"> <br>
+    Korisnicko ime: {{user!.username}} <br>
+    Ime: <input type="text" [(ngModel)]="user!.name"><br>
+    Prezime: <input type="text" [(ngModel)]="user!.lastname"> <br>
+    Email: <input type="email" [(ngModel)]="user!.email"> <br>
+    Kontakt telefon <input type="text" [(ngModel)]="user!.phone"> <br>
+
+
+    @if(image_change){
+        <img [src]="new_image" alt="" width="200"> <br>
+        @if (avatar){
+            <button (click)="cancel_avatar()">Otkazi avatara</button>
+        }
+        @else{
+            <input type="file" accept="image/*" (change)="image_selected($event)"> <br>
+        }
+        <button (click)="generate_avatar()">Generisi avatara</button> <br>
+        <button (click)="toggle_image_change()">Otkazi</button> <br>
     }
     @else{
-        <input type="file" accept="image/*" (change)="image_selected($event)"> <br>
+        <button (click) = toggle_image_change()>Promeni sliku</button> <br>
     }
-    <button (click)="generate_avatar()">Generisi avatara</button> <br>
-    <button (click)="toggle_image_change()">Otkazi</button> <br>
- }
- @else{
-     <button (click) = toggle_image_change()>Promeni sliku</button> <br>
- }
 
-Sportovi:
-<select multiple size="8">
-    @for (sport of sports; track $index) {
-        <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
-    }
-</select>  
-Odabrani sportovi: 
-    @for (sport of selected_sports; track sport) {
-    {{ sport }}
-}<br>
+    Sportovi:
+    <select multiple size="8">
+        @for (sport of sports; track $index) {
+            <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+        }
+    </select>  
+    Odabrani sportovi: 
+        @for (sport of selected_sports; track sport) {
+        {{ sport }}
+    }<br>
 
- <button (click)="save_profile()">Potvrdi promene</button>
- {{user_msg}}
- <hr>
+    <button (click)="save_profile()">Potvrdi promene</button>
+    {{user_msg}}
+    <hr>
+}
 
 @if (user&&user.type == "athlete"){
 
+    @if (page === "reservations"){
     <h3>Rezervacije</h3>
-    <table>
-        <tr>
-            <th (click)="sort(0)">Objekat</th>
-            <th (click)="sort(1)">Grad</th>
-            <th (click)="sort(2)">Element</th>
-            <th (click)="sort(3)">Sport</th>
-            <th (click)="sort(4)">Termin</th>
-            <th (click)="sort(5)">Status</th>
-            
-        </tr>
-    @for (reservation of reservations; track reservation){
-        <tr>
-            <td>{{reservation.facility!.name}}</td>
-            <td>{{reservation.facility!.city}}</td>
-            <td>{{reservation.court}}</td>
-            <td>{{reservation.sport}}</td>
-            <td>{{format_start_to_end(reservation)}}</td>
-            <td>{{reservation.status}}</td> 
-            @if (is_cancelable(reservation)){
-                <td><button (click)="cancel_reservation(reservation)">Otkaži</button></td>
-            }
-        </tr>
+        <table>
+            <tr>
+                <th (click)="sort(0)">Objekat</th>
+                <th (click)="sort(1)">Grad</th>
+                <th (click)="sort(2)">Element</th>
+                <th (click)="sort(3)">Sport</th>
+                <th (click)="sort(4)">Termin</th>
+                <th (click)="sort(5)">Status</th>
+                <th>Rezervacija/Trening</th>
+                
+            </tr>
+        @for (reservation of reservations; track reservation){
+            <tr>
+                <td>{{reservation.facility!.name}}</td>
+                <td>{{reservation.facility!.city}}</td>
+                <td>{{reservation.court}}</td>
+                <td>{{reservation.sport}}</td>
+                <td>{{format_start_to_end(reservation)}}</td>
+                @if (reservation.type == "training"){
+                    <td>@if (check_passed(reservation.date)){odrzan}
+                        @else{zakazan}
+                    </td>
+                    <td>trening</td>
+                }
+                @else{
+                    <td>{{reservation.status}}</td> 
+                    <td>rezervacija</td>
+                    @if (is_cancelable(reservation)){
+                        <td><button (click)="cancel_reservation(reservation)">Otkaži</button></td>
+                    }
+                }
+                
+                
+            </tr>
+        }
+        </table>
     }
-    </table>
 
 }
 @else if (user&&user.type == "employee"){

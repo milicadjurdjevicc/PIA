@@ -21,6 +21,7 @@ export class AdminSportComponent implements OnInit{
   sports: string[] = []
   new_trainer: Trainer = new Trainer()
   new_trainer_facility_pib = 0
+  new_trainer_court = ""
   new_sport = ""
   sport_msg = ""
   trainer_msg = ""
@@ -69,27 +70,32 @@ export class AdminSportComponent implements OnInit{
     }
   }
 
-  select_sport(sport: string) {
-
-    this.trainer_msg = ""
-    if (this.new_trainer.specialization.includes(sport)) {
-        this.new_trainer.specialization = this.new_trainer.specialization.filter(s => s !== sport);
-    } else if (this.new_trainer.specialization.length < 3) {
-        this.new_trainer.specialization.push(sport);
-    }
-    else{
-      this.trainer_msg = "Mozete izabrati maksimalno 3 sportova";
-    }
-  }
-
   async insert_trainer(){
     this.new_trainer.active = true
     this.trainer_msg = ""
 
-    if (this.new_trainer.name == "" || this.new_trainer_facility_pib == 0 || this.new_trainer.grade== 0 || this.new_trainer.price == 0){
+    if (this.new_trainer.name == "" || this.new_trainer_facility_pib == 0 || this.new_trainer.grade== 0 || this.new_trainer.price == 0 || this.new_trainer_court == ""){
       this.trainer_msg = "Sva polja su obavezna"
       return
     }
+
+    let courts = await firstValueFrom(this.facilityService.getResources(this.new_trainer_facility_pib))
+    courts = courts.filter(c=>c.name === this.new_trainer_court)
+    if (courts.length === 0){
+      this.trainer_msg = "Nepostojeca sala u objektu"
+      return
+    }
+    let court = courts[0]
+    console.log(court.sports)
+    console.log(this.new_trainer.specialization)
+
+    if (!court.sports.includes(this.new_trainer.specialization)){
+      this.trainer_msg = "Sala ne podrzava izabrani sport"
+      return
+    }
+
+    this.new_trainer.court = court
+
 
     if (this.new_trainer.grade <= 0 || this.new_trainer.grade > 5){
       this.trainer_msg = "Ocena trenera mora biti izmedju 1 i 5"
@@ -109,7 +115,9 @@ export class AdminSportComponent implements OnInit{
     // provera da se dodaje u postojeci objekat
     let facility = await firstValueFrom(this.facilityService.find(this.new_trainer_facility_pib))
     if(facility){
-      this.new_trainer.facility = facility.pib
+      this.new_trainer.facility_pib = facility.pib
+      this.new_trainer.facility_name = facility.name
+      this.new_trainer.facility_city = facility.city
     }
     else{
       this.trainer_msg = "Nepostojeci objekat"
