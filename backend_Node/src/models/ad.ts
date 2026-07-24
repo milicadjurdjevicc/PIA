@@ -6,8 +6,9 @@ let Ad = new Schema({
   owner: String, //username 
   sport: String,
   city: String,
-  date: Date,
+  date: {type: Date, default: Date.now},
   remaining_number: Number,
+  duration: Number,
   applicants: Array,
   active: { type: Boolean, default: true }
 });

@@ -1,2 +1,59 @@
-<p>ad-component works!</p>
+NAPRAVITE OGLAS:
+
+<form>
+    Sport: <input type="text" [(ngModel)]="new_ad.sport" name="sport" required><br>
+    Grad: <input type="text" [(ngModel)]="new_ad.city" name="city" required><br>
+    Datum: <input type="date" [(ngModel)]="date" name="date" required><br>
+    Vreme od: <input type="number" [(ngModel)]="time_from" name="time" required>
+    do: <input type="number" [(ngModel)]="time_to" name="end_time" required><br>
+    Preostali broj: <input type="number" [(ngModel)]="new_ad.remaining_number" name="remaining_number" required><br>
+    <button (click) = "save_ad()">Sacuvaj</button> <br>
+    {{msg}}
+</form>
+
+<hr>
+
+AKTIVNI OGLASI:
+<table>
+    <tr>
+        <th>Vlasnik</th>
+        <th>Sport</th>
+        <th>Grad</th>
+        <th>Termin</th>
+        <th>Preostali broj</th>
+    </tr>
+    @for (ad of ads; track $index) {
+        <tr>
+            <td>{{ad.owner}}</td>
+            <td>{{ad.sport}}</td>
+            <td>{{ad.city}}</td>
+            <td>{{format_start_to_end(ad)}}</td>
+            <td>{{ad.remaining_number}}</td>
+            @if (ad.owner == user!.username){
+                <td><button (click) = "close(ad)">Zatvori</button></td>
+                <td><button (click) = "details(ad)">Detalji</button></td>
+            }
+            @else if (is_applied(ad)){
+                <td><button (click) = "apply(ad)">Prijavi se</button></td>
+            }
+        </tr>
+        @if (ad === selected_ad){
+            <tr>
+                <td colspan = "7">
+                    <br>
+                    <hr>
+                    PRIJAVLJENI KORISNICI: <br>
+                    @for (applicant of ad.applicants; track applicant.user) {
+                        {{applicant.user}}  - {{applicant.status}}
+                        @if (applicant.status == "cekanje"){
+                            <button (click) = "accept(applicant.user)">Prihvati</button>
+                            <button (click) = "reject(applicant.user)">Odbij</button>
+                        } <br>
+                    }
+                </td>
+            </tr>
+        }
+    }
+</table>
+
 
