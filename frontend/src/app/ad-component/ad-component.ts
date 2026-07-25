@@ -70,6 +70,9 @@ export class AdComponent implements OnInit {
     this.new_ad.owner = this.user!.username
     this.msg = await firstValueFrom(this.adService.insert(this.new_ad))
     this.new_ad = new Ad()
+    this.date = ""
+    this.time_from = 0
+    this.time_to = 0
     this.ads = await firstValueFrom(this.adService.getAds())
   }
 

@@ -11,7 +11,7 @@ export class ReservationService {
 
   private http = inject(HttpClient)
 
-  getForFacilityAndCourt(facility: number, court: number | string) {
+  getForFacilityAndCourt(facility: number, court: string) {
     return this.http.post<Reservation[]>(`${this.uri}/getByFacilityAndCourt`, {
       facility,
       court,

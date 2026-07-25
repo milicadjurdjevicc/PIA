@@ -221,6 +221,9 @@ export class RegistrationComponent implements OnInit{
     if (r === "Success") {
       this.msg = "Uspesno ste se registrovali"
       this.selected_sports = []
+      this.image_preview = null
+      this.avatar = false
+      this.object = new Facility()
       this.user = new User()
     }
     else {

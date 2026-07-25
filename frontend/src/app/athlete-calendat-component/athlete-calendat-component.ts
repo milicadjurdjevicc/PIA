@@ -171,6 +171,7 @@ export class AthleteCalendatComponent implements OnInit {
 
   async loadReservations() {
     if (!this.object || !this.resources.length && !this.trainer) {
+      console.log("ovaj je uslov")
       this.reservations = [];
       this.calendarOptions = {
         ...this.calendarOptions,
@@ -179,11 +180,16 @@ export class AthleteCalendatComponent implements OnInit {
       return;
     }
 
+    console.log(this.selected_resource.facility,
+      this.selected_resource.name)
+
     this.reservations = await firstValueFrom(this.reservationService.getForFacilityAndCourt(
-      this.selected_resource.facility,
-      this.selected_resource.name
+        this.object!.pib,
+        this.selected_resource.name
     )
     );
+
+    console.log(this.reservations)
 
     const events = this.reservations.map(r => {
       const start = new Date(r.date);

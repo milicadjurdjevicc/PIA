@@ -1,8 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { User } from '../models/user';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../services/user-service';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
@@ -13,71 +12,70 @@ import { firstValueFrom } from 'rxjs';
 })
 export class ChangePasswordComponent implements OnInit {
 
-  timestamp: number = 0;
-  valid = true
-  user: User | null = null;
-  msg = ""
-
+  valid = false;
+  checking = true;
+  username = "";
+  msg = "";
   new_password = "";
+  token = "";
 
   userService = inject(UserService);
+  route = inject(ActivatedRoute);
   router = inject(Router);
 
-  check_timestamp(){
-    const current_time = new Date().getTime();
-    const time_difference = current_time - this.timestamp;
-    const minutes_difference = time_difference / (1000 * 60);
-    if (minutes_difference > 30) {
-      this.msg = "Isteklo je vreme vazenja zahteva za menjanjem lozinke"
+  async ngOnInit() {
+    if (localStorage.getItem("user")) {
+      this.router.navigate(["/"]);
+      return;
+    }
+
+    this.token = this.route.snapshot.paramMap.get("token") ?? "";
+
+    if (!this.token) {
+      this.checking = false;
+      this.msg = "Link za promenu lozinke nije validan.";
+      return;
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.userService.validate_password_reset_token(this.token)
+      );
+      this.valid = response.valid;
+      this.username = response.username ?? "";
+      this.msg = response.valid ? "" : "Link je nevažeći ili je istekao.";
+    } catch {
       this.valid = false;
-      this.ngOnInit()
+      this.msg = "Link je nevažeći ili je istekao.";
+    } finally {
+      this.checking = false;
     }
-  }
-
-  ngOnInit() {
-    const timestamp = localStorage.getItem("forgottenPasswordTimestamp");
-    if (timestamp) {
-      this.timestamp = JSON.parse(timestamp);
-    }
-
-    this.check_timestamp();
-    this.user = JSON.parse(localStorage.getItem("forgottenPasswordUser") || "null");
-
-    let user = JSON.parse(localStorage.getItem("user") || "null");
-    if (user){
-      this.router.navigate(["/"])
-    }
-    
   }
 
   async change_password() {
-
-    this.check_timestamp();
-    if (!this.valid) {
-      this.msg = "Vreme za promenu lozinke je isteklo!";
-      this.router.navigate(['/forgot-password']);
-      return;
-    }
-    if (this.new_password == "") {
-      this.msg = "Morate uneti novu lozinku!";
-      return;
-    }
+    this.msg = "";
 
     const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*\W)[A-Za-z][A-Za-z\d\W_]{7,11}$/;
-    if (!this.new_password.match(passwordRegex)) {
-      this.msg = "Lozinka mora da sadrzi bar jedno veliko slovo, bar jedan broj, bar jedan specijalni karakter i da bude duzine izmedju 8 i 12 karaktera"
+    if (!passwordRegex.test(this.new_password)) {
+      this.msg = "Lozinka mora počinjati slovom, imati 8–12 karaktera, veliko slovo, broj i specijalni karakter.";
       return;
     }
 
-    this.user!.password = this.new_password;
-    let res = await firstValueFrom(this.userService.update_user(this.user!))
-    if (res === "Success") {
-      alert("Uspesno ste promenili lozinku!");
-      this.router.navigate(['/login']);
-    }
-    else {
-      this.msg = "Doslo je do greske!";
+    try {
+      const response = await firstValueFrom(
+        this.userService.reset_password(this.token, this.new_password)
+      );
+
+      if (response === "Success") {
+        alert("Uspešno ste promenili lozinku.");
+        this.router.navigate(["/login"]);
+        return;
+      }
+
+      this.msg = "Promena lozinke nije uspela.";
+    } catch {
+      this.valid = false;
+      this.msg = "Link je nevažeći, istekao je ili je već iskorišćen.";
     }
   }
-
 }

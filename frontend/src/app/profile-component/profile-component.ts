@@ -223,8 +223,12 @@ export class ProfileComponent implements OnInit {
     }
 
     this.msg = await firstValueFrom(this.facilityService.insert(this.new_object, this.user!))
-    this.new_object = new Facility()
-    this.ngOnInit()
+      if (this.msg === "Uspesno ubacivanje"){
+      this.new_object = new Facility()
+      this.insert = false
+      this.owned_objects = await firstValueFrom(this.facilityService.getForEmployee(this.user!.username))
+      this.ngOnInit()
+    }
 
   }
 

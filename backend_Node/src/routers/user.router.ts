@@ -23,6 +23,18 @@ userRouter
   .post((req, res) => new UserController().updateUser(req, res));
 
 userRouter
+  .route("/requestPasswordReset")
+  .post((req, res) => new UserController().requestPasswordReset(req, res));
+
+userRouter
+  .route("/validatePasswordResetToken")
+  .post((req, res) => new UserController().validatePasswordResetToken(req, res));
+
+userRouter
+  .route("/resetPassword")
+  .post((req, res) => new UserController().resetPassword(req, res));
+
+userRouter
   .route("/getUnapprovedUsers")
   .get((req, res) => new UserController().getUnapprovedUsers(req, res));
 

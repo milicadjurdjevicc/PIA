@@ -95,6 +95,10 @@ export class ObjectComponent implements OnInit, AfterViewInit, OnDestroy {
   async save(){
     await firstValueFrom(this.facilityService.update(this.object!))
     this.ngOnInit()
+    this.adding = false
+    this.new_resource = new Resource()
+    this.selected_sports = []
+    this.image_preview = []
   }
 
   toggle_adding(){
@@ -126,6 +130,10 @@ export class ObjectComponent implements OnInit, AfterViewInit, OnDestroy {
     this.msg = await firstValueFrom(this.facilityService.insertResource(this.new_resource))
     if (this.msg === "OK"){
       this.ngOnInit()
+      this.adding = false
+      this.new_resource = new Resource()
+      this.selected_sports = []
+      this.image_preview = []
     } 
   }
 
@@ -212,6 +220,13 @@ export class ObjectComponent implements OnInit, AfterViewInit, OnDestroy {
     this.new_comment = ""
     await firstValueFrom(this.facilityService.update(this.object!))
     this.ngOnInit()
+    let reservations = await firstValueFrom(this.reservationService.getForUser(this.user!.username))
+    reservations = reservations.filter(r=> r.facility.pib === this.object!.pib && r.status === "potvrdjena")
+    let numOfReservations = reservations.length
+    let numOfComments = this.object!.comments.filter(c=>c.username === this.user!.username).length
+    if (numOfReservations > numOfComments) this.can_comment = true
+    else this.can_comment = false
+
   }
 
   change_page(page: string){

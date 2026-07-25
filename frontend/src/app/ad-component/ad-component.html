@@ -87,18 +87,43 @@
             }
         </tr>
         @if (ad === selected_ad){
-            <tr>
-                <td colspan = "7">
-                    <br>
-                    <hr>
-                    PRIJAVLJENI KORISNICI: <br>
-                    @for (applicant of ad.applicants; track applicant.user) {
-                        {{applicant.user}}  - {{applicant.status}}
-                        @if (applicant.status == "cekanje"){
-                            <button (click) = "accept(applicant.user)">Prihvati</button>
-                            <button (click) = "reject(applicant.user)">Odbij</button>
-                        } <br>
-                    }
+            <tr class="details-row">
+                <td colspan="7">
+                    <section class="ad-details">
+                        <div class="ad-details__heading">
+                            <div>
+                                <span class="eyebrow">Prijave za oglas</span>
+                                <h3>{{ ad.sport }} · {{ ad.city }}</h3>
+                                <p>{{ format_start_to_end(ad) }}</p>
+                            </div>
+                            <span class="applicant-count">{{ ad.applicants.length }} prijava</span>
+                        </div>
+
+                        <div class="applicant-list">
+                            @for (applicant of ad.applicants; track applicant.user) {
+                                <article class="applicant-card">
+                                    <div>
+                                        <strong>{{ applicant.user }}</strong>
+                                        <span
+                                            class="applicant-status"
+                                            [class.applicant-status--accepted]="applicant.status == 'prihvacen'"
+                                            [class.applicant-status--rejected]="applicant.status == 'odbijen'"
+                                        >
+                                            {{ applicant.status }}
+                                        </span>
+                                    </div>
+                                    @if (applicant.status == "cekanje"){
+                                        <div class="applicant-actions">
+                                            <button type="button" (click)="accept(applicant.user)">Prihvati</button>
+                                            <button type="button" class="reject-button" (click)="reject(applicant.user)">Odbij</button>
+                                        </div>
+                                    }
+                                </article>
+                            } @empty {
+                                <p class="empty-applicants">Još nema prijavljenih korisnika.</p>
+                            }
+                        </div>
+                    </section>
                 </td>
             </tr>
         }

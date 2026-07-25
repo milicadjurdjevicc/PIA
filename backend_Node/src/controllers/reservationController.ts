@@ -6,9 +6,12 @@ export class ReservationController{
 	async getByFacilityAndCourt (req: express.Request, res: express.Response) {
 		try{
 			const facility = req.body.facility;
+			console.log(facility)
 			const court = req.body.court;
+			console.log(court)
 
 			let reservations = await ReservationModel.find({ "facility.pib": facility, court: court })
+			console.log(reservations)
 			res.json(reservations)
 
 		}

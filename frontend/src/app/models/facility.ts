@@ -11,7 +11,7 @@ export class Facility {
   employee2 = ""
   city = ""
   location = ["", ""] //latitude, longitude
-  working_hours = [0,24] //[from, to]
+  working_hours = [8, 20] //[from, to]
   allowed_penalties = 1
   description = ""
   approved = false

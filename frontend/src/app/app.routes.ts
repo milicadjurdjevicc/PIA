@@ -21,7 +21,7 @@ export const routes: Routes = [
     {path: "login", component: LoginComponent},
     {path: "register", component: RegistrationComponent},
     {path: "forgot-password", component: ForgottenPasswordComponent},
-    {path: "change-password", component: ChangePasswordComponent},
+    {path: "change-password/:token", component: ChangePasswordComponent},
     {path: "admin-login", component: AdminLoginComponent},
     {path: "admin-user", component: AdminUserComponent},
     {path: "admin-object", component: AdminObjectComponent},   

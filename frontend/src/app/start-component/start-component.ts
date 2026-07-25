@@ -12,6 +12,7 @@ import { Reservation } from '../models/reservation';
 import { Promotion } from '../models/promotion';
 import { CatalogService } from '../services/catalog-service';
 import { DatePipe } from '@angular/common';
+import bcrypt from "bcryptjs";
 
 @Component({
   selector: 'app-start-component',
@@ -46,6 +47,9 @@ export class StartComponent implements OnInit{
   free = false
 
   async ngOnInit(){
+
+    let pass = await bcrypt.hash("123", 12);
+    console.log(pass)
     this.facilities = await firstValueFrom(this.facilityService.getApproved())
     this.all_facilities = this.facilities
     
@@ -148,7 +152,7 @@ export class StartComponent implements OnInit{
       const resources = facility.resources ?? []
 
       for (const resource of resources) {
-        const reservations = await firstValueFrom(this.reservationService.getForFacilityAndCourt(facility.pib, resource.id))
+        const reservations = await firstValueFrom(this.reservationService.getForFacilityAndCourt(facility.pib, resource.name))
           .catch(() => []) as Reservation[]
 
         if (this.resourceHasFreeSlotToday(reservations, facility, todayKey)) {

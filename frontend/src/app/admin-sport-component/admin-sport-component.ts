@@ -67,6 +67,7 @@ export class AdminSportComponent implements OnInit{
     }
     else{
       this.ngOnInit()
+      this.new_sport = ""
     }
   }
 
@@ -127,6 +128,7 @@ export class AdminSportComponent implements OnInit{
     }
     else{
       this.ngOnInit()
+      this.new_trainer = new Trainer()
     }
   }
 
