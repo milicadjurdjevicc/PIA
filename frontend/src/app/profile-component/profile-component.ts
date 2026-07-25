@@ -13,10 +13,18 @@ import { Reservation } from '../models/reservation';
 import { ReservationService } from '../services/reservation-service';
 import { CatalogService } from '../services/catalog-service';
 import { Order } from '../models/order';
+import { BaseChartDirective } from 'ng2-charts';
+import { ChartConfiguration, ChartType } from 'chart.js';
+import { Chart, registerables } from 'chart.js';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
+
+Chart.register(...registerables);
 
 @Component({
   selector: 'app-profile-component',
-  imports: [FormsModule],
+  imports: [FormsModule, BaseChartDirective],
   templateUrl: './profile-component.html',
   styleUrl: './profile-component.css',
 })
@@ -50,6 +58,30 @@ export class ProfileComponent implements OnInit {
   catalogService = inject(CatalogService)
 
   orders: Order[] = []
+  total_spent = 0
+
+  barChartType: ChartType = 'bar';
+  barChartData: ChartConfiguration<'bar'>['data'] = {
+    labels: [],
+    datasets: [
+      {
+        data: [],
+        label: 'Broj rezervacija'
+      }
+    ]
+  };
+  lineChartData = {
+    labels: [""],
+
+    datasets: [
+      {
+        label: "",
+        data: [0],
+        fill: false,
+        tension: 0.3
+      }
+    ]
+  };
 
   async ngOnInit(){
     this.user = JSON.parse(localStorage.getItem('user') || 'null');
@@ -73,6 +105,15 @@ export class ProfileComponent implements OnInit {
 
     this.orders = await firstValueFrom(this.catalogService.getOrders())
     this.orders = this.orders.filter(o=>o.user === this.user!.username)
+    this.total_spent = 0
+    for (let order of this.orders){
+      for (let item of order.items){
+        this.total_spent += item.price * item.count
+      }
+    } 
+
+    this.createChart()
+    this.createMonthlyChart()
   }
 
   logout(){
@@ -335,6 +376,119 @@ export class ProfileComponent implements OnInit {
       await firstValueFrom(this.catalogService.updateProduct(product!))
     }
     await firstValueFrom(this.catalogService.updateOrder(order))
+  }
+
+  createChart() {
+    const counts: { [sport: string]: number } = {};
+
+    for (const reservation of this.reservations) {
+      if (counts[reservation.sport]) {
+        counts[reservation.sport]++;
+      } else {
+        counts[reservation.sport] = 1;
+      }
+    }
+
+    console.log("counts: ", counts);
+
+    this.barChartData = {
+      labels: Object.keys(counts),
+      datasets: [
+        {
+          data: Object.values(counts),
+          label: 'Broj rezervacija'
+        }
+      ]
+    };
+  }
+
+
+  createMonthlyChart() {
+
+    const monthlyCounts = new Array(12).fill(0);
+
+    for (const reservation of this.reservations) {
+      const date = new Date(reservation.date);
+      const month = date.getMonth();
+      monthlyCounts[month]++;
+    }
+
+    this.lineChartData = {
+      labels: [
+        'Januar',
+        'Februar',
+        'Mart',
+        'April',
+        'Maj',
+        'Jun',
+        'Jul',
+        'Avgust',
+        'Septembar',
+        'Oktobar',
+        'Novembar',
+        'Decembar'
+      ],
+
+      datasets: [
+        {
+          label: 'Broj rezervacija',
+          data: monthlyCounts,
+          fill: false,
+          tension: 0.3
+        }
+      ]
+    };
+  }
+
+  async generate_pdf(month: number) {
+
+    this.reservations = await firstValueFrom(this.reservationService.getForEmployee(this.user!.username))
+
+    let daysInMonth = 0;
+    let monthName = "";
+    let months = ["Januar", "Februar", "Mart", "April", "Maj", "Jun", "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar"];
+    monthName = months[month];
+    if (month === 0 || month === 2 || month === 4 || month === 6 || month === 7 || month === 9 || month === 11) {
+      daysInMonth = 31;
+    } else if (month === 3 || month === 5 || month === 8 || month === 10) {
+      daysInMonth = 30;
+    } else if (month === 1) {
+      daysInMonth = 28;
+    }
+
+    let occupancy: { [court: string]: {reserved: number, total: number} } = {};
+
+    for (let r of this.reservations) {
+
+      let reservationDate = new Date(r.date);
+      if (reservationDate.getMonth() !== month) {
+        continue;
+      }
+
+      if (!occupancy[r.court]) {
+        occupancy[r.court] = {reserved: 0, total: daysInMonth * (r.facility.working_hours[1] - r.facility.working_hours[0])};
+      }
+      occupancy[r.court].reserved += r.duration;
+    }
+
+    const pdf = new jsPDF();
+
+    pdf.setFontSize(18);
+    pdf.text("Izveštaj o popunjenosti terena za mesec " + monthName, 105, 20, { align: "center" });
+
+    autoTable(pdf, { startY: 35, head: [ ["Teren", "Rezervisano sati", "Popunjenost"]],
+      body: Object.entries(occupancy).map(
+        ([court, data]) => {
+          console.log(data.total)
+          const percentage = (data.reserved / data.total) * 100;
+          console.log(percentage)
+          return [ court, data.reserved, percentage.toFixed(2) + "%" ];
+        }
+      )
+    });
+
+    pdf.save("popunjenost-terena.pdf");
+
   }
 }
 

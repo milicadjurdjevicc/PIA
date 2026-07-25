@@ -1,13 +1,17 @@
 
 
-   @if (user && user.type == "athlete"){
+   @if (user && user.type === "athlete"){
     <a (click) = "change_page('data')">podaci</a> | 
     <a (click) = "change_page('reservations')">rezervacije</a> |
-    <a (click) = "change_page('orders')">porudzbine</a><br>
+    <a (click) = "change_page('orders')">porudzbine</a> |
+    <a (click) = "change_page('statistics')">statistika</a> |
+    <br>
 
   }
-
- <!-- heder samo za profil, jer ima prilico mnogo elemenata koji se prikazuju na profilu -->
+  @else if (user && user.type === "employee"){
+    <a (click) = "change_page('data')">podaci</a> |
+    <a (click) = "change_page('objects')">moji objekti</a> <br>
+  }
 
 
 @if (page == "data"){
@@ -121,60 +125,87 @@
 
     }
 
+    @if (page === "statistics"){
+        Statistika rezervacija po sportovima: <br>
+        <canvas baseChart [data]="barChartData" [type]="barChartType"></canvas>
+        <hr>
+        Mesecni pregled aktivnosti: <br>
+        <canvas baseChart [data]="lineChartData" [type]="'line'"></canvas>
+        <hr>
+        Ukupna potrosnja na opremu: {{total_spent}} <br>
+    }
+
 }
 @else if (user&&user.type == "employee"){
-    <hr>
-    <table>
-        <tr>
-            <th>Naziv objekta</th>
-            <th>PIB</th>
-            <th>Maticni broj</th>
-            <th>Grad</th>
-            <th>Sportovi</th>
-        </tr>
-    @for (object of owned_objects; track object.pib){
-        <tr>
-            <td>{{object.name}} </td>
-            <td>{{object.pib}} </td>
-            <td>{{object.mb}} </td>
-            <td>{{object.city}}</td>
-            <td>{{object.sports.join(', ')}}</td>
-            <td><button (click) = "show_object(object)">DETALJI</button> </td>
-        </tr>
-    }
-    </table>
+    @if (page === "objects"){
+        <table>
+            <tr>
+                <th>Naziv objekta</th>
+                <th>PIB</th>
+                <th>Maticni broj</th>
+                <th>Grad</th>
+                <th>Sportovi</th>
+            </tr>
+        @for (object of owned_objects; track object.pib){
+            <tr>
+                <td>{{object.name}} </td>
+                <td>{{object.pib}} </td>
+                <td>{{object.mb}} </td>
+                <td>{{object.city}}</td>
+                <td>{{object.sports.join(', ')}}</td>
+                <td><button (click) = "show_object(object)">DETALJI</button> </td>
+            </tr>
+        }
+        </table>
 
-    <!-- unosenje novog objekta -->
-     <hr>
+        <!-- unosenje novog objekta -->
+        <hr>
 
-    @if (insert){
+        @if (insert){
 
-        @if (json){
-            <input type="file" accept=".json,application/json" (change)="file_selected($event)">
-            <button (click)="toggle_json()">Otkazi</button>
-            <button (click) = save_json()>Sacuvaj</button> <br>
-            {{msg}}
+            @if (json){
+                <input type="file" accept=".json,application/json" (change)="file_selected($event)">
+                <button (click)="toggle_json()">Otkazi</button>
+                <button (click) = save_json()>Sacuvaj</button> <br>
+                {{msg}}
+            }
+            @else{
+
+                Naziv: <input type="text" [(ngModel)] = new_object.name> <br>
+                PIB: <input type="number" [(ngModel)] = new_object.pib> <br>
+                Maticni broj: <input type = "text" [(ngModel)] = new_object.mb> <br>
+                Radno vreme od: <input type="number" [(ngModel)] = new_object.working_hours[0]> do: <input type="number" [(ngModel)] = new_object.working_hours[1]> <br>
+                Cena po satu: <input type="number" [(ngModel)]=new_object.price> <br>
+                Dozvoljen broj nepojavljivanja : <input type="number" [(ngModel)]=new_object.allowed_penalties> <br>
+                Adresa: <input type="text" [(ngModel)] = new_object.address>
+                Grad: <input type="text" [(ngModel)] = new_object.city> <br>
+                Opis: <textarea [(ngModel)] = new_object.description></textarea> <br>
+
+                <button (click)="toggle_insert()">Otkazi</button>
+                <button (click) = save()>Sacuvaj</button> 
+                <button (click) = toggle_json()>Uvezi objekat</button>
+                {{msg}}
+            }
+
         }
         @else{
-
-            Naziv: <input type="text" [(ngModel)] = new_object.name> <br>
-            PIB: <input type="number" [(ngModel)] = new_object.pib> <br>
-            Maticni broj: <input type = "text" [(ngModel)] = new_object.mb> <br>
-            Radno vreme od: <input type="number" [(ngModel)] = new_object.working_hours[0]> do: <input type="number" [(ngModel)] = new_object.working_hours[1]> <br>
-            Cena po satu: <input type="number" [(ngModel)]=new_object.price> <br>
-            Dozvoljen broj nepojavljivanja : <input type="number" [(ngModel)]=new_object.allowed_penalties> <br>
-            Adresa: <input type="text" [(ngModel)] = new_object.address>
-            Grad: <input type="text" [(ngModel)] = new_object.city> <br>
-            Opis: <textarea [(ngModel)] = new_object.description></textarea> <br>
-
-            <button (click)="toggle_insert()">Otkazi</button>
-            <button (click) = save()>Sacuvaj</button> 
-            <button (click) = toggle_json()>Uvezi objekat</button>
-            {{msg}}
+            <button (click) = "toggle_insert()">Ubaci novi objekat</button>
         }
-
-    }
-    @else{
-        <button (click) = "toggle_insert()">Ubaci novi objekat</button>
+        <hr>
+        <select #month>
+            <option value=0>Januar</option>
+            <option value=1>Februar</option>
+            <option value=2>Mart</option>
+            <option value=3>April</option>
+            <option value=4>Maj</option>
+            <option value=5>Jun</option>
+            <option value=6>Jul</option>
+            <option value=7>Avgust</option>
+            <option value=8>Septembar</option>
+            <option value=9>Oktobar</option>
+            <option value=10>Novembar</option>
+            <option value=11>Decembar</option>
+        </select>
+        <button (click)="generate_pdf(month.selectedIndex)">Generisi PDF</button>
     }
 }
