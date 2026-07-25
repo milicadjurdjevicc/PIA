@@ -1,3 +1,9 @@
+<section class="registration-card">
+<div class="registration-heading">
+    <span class="eyebrow">Novi nalog</span>
+    <h1>Registracija</h1>
+    <p>Unesite podatke i kreirajte svoj Sport Portal nalog.</p>
+</div>
 
 <form>
     Korisnicko ime: <input type='text' name='kor_ime' [(ngModel)]='user.username'> <br>
@@ -6,39 +12,55 @@
     Prezime: <input type='text' name='prezime' [(ngModel)]='user.lastname'> <br>
     Email: <input type='email' name='email' [(ngModel)]='user.email'> <br>
     Kontakt telefon: <input type='text' name='telefon' [(ngModel)]='user.phone'> <br>
-    Slika: 
+    <div class="image-form-row">
+        <span class="image-field-label">Profilna slika:</span>
+        <div class="image-field">
+            @if (image_preview) {
+                <div class="image-preview">
+                    <img [src]="image_preview" alt="Pregled profilne slike">
+                </div>
+            }
 
-    @if (!avatar){
-        <input type="file" accept="image/*" (change)="image_selected($event)"> <br>
+            <div class="image-controls">
+                @if (!avatar) {
+                    <input type="file" accept="image/*" (change)="image_selected($event)">
+                }
 
-        @if (image_preview) {
-            <img [src]="image_preview" width="200"> <br>
+                <div class="button-group">
+                    @if (avatar) {
+                        <button type="button" class="secondary-button" (click)="cancel_avatar()">Otkaži avatar</button>
+                    }
+                    <button type="button" (click)="generate_avatar()">Generiši avatar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label for="registrationType">Tip</label>
+        <select id="registrationType" name="tip" [(ngModel)]="user.type">
+            <option value="athlete">Sportista</option>
+            <option value="employee">Radnik</option>
+        </select>
+    </div>
+
+    <div class="sports-form-row">
+        <label for="registrationSports">Sportovi</label>
+        <select id="registrationSports" multiple size="8">
+            @for (sport of sports; track $index) {
+                <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+            }
+        </select>
+    </div>
+
+    <div class="selected-sports">
+        <span>Odabrani sportovi:</span>
+        @if (selected_sports.length) {
+            <em>{{ selected_sports.join(', ') }}</em>
+        } @else {
+            <em>Nijedan sport nije odabran.</em>
         }
-    }
-
-    @else{
-        <img [src]="image_preview" width="200"> <br>
-        <button (click) = "cancel_avatar()">Otkazi</button>
-    }
-
-    <button (click) = "generate_avatar()">Generisi avatar</button> <br>
-
-    Tip: 
-    <select name="tip" [(ngModel)]='user.type'>
-        <option value="athlete">Sportista</option>
-        <option value="employee">Radnik</option> 
-    </select> <br>
-
-    Sportovi:
-    <select multiple size="8">
-        @for (sport of sports; track $index) {
-            <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
-        }
-    </select>  
-    Odabrani sportovi: 
-     @for (sport of selected_sports; track sport) {
-        {{ sport }}
-    }<br>
+    </div>
 
     @if (user.type == "employee"){
         Naziv sportskog objekta: <input type='text' name='naziv' [(ngModel)]="object.name" name="name"> <br>
@@ -51,4 +73,13 @@
     <input type='button' value='Registracija' (click)='register()'>
 
 </form>
-<span class='greska'>{{msg}}</span>
+@if (msg) {
+    <span class="greska" role="alert">{{ msg }}</span>
+}
+
+<div class="registration-footer">
+    <span>Već imate nalog?</span>
+    <a routerLink="/login">Prijavite se</a>
+    <a routerLink="/">Nazad na početnu</a>
+</div>
+</section>

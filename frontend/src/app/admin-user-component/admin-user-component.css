@@ -1,0 +1,243 @@
+:host {
+	display: block;
+}
+
+.page-heading {
+	margin-bottom: 24px;
+}
+
+.page-heading h1,
+.section-heading h2 {
+	margin: 4px 0 5px;
+}
+
+.page-heading p {
+	margin: 0;
+	color: var(--color-text-muted);
+}
+
+.eyebrow {
+	color: var(--color-primary);
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.user-columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+	align-items: start;
+}
+
+.user-column {
+	min-width: 0;
+	padding: 18px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-muted);
+}
+
+.section-heading {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+.section-heading > span {
+	display: grid;
+	min-width: 30px;
+	height: 30px;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--color-primary-soft);
+	color: var(--color-primary-dark);
+	font-size: 11px;
+	font-weight: 800;
+}
+
+.user-list {
+	display: grid;
+	gap: 10px;
+}
+
+.user-card {
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: #fff;
+	box-shadow: var(--shadow-sm);
+}
+
+.user-card--editing {
+	border-color: #99f6e4;
+	background: linear-gradient(145deg, #fff, #f0fdfa);
+}
+
+.user-summary,
+.edit-heading {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.user-summary > div:last-child,
+.edit-heading > div {
+	min-width: 0;
+}
+
+.user-summary h3,
+.edit-heading h3 {
+	margin: 0 0 3px;
+	font-size: 15px;
+	overflow-wrap: anywhere;
+}
+
+.user-summary p,
+.edit-heading p {
+	margin: 0 0 6px;
+	color: var(--color-text-muted);
+	font-size: 11px;
+	overflow-wrap: anywhere;
+}
+
+.user-avatar {
+	width: 54px;
+	height: 54px;
+	flex: 0 0 54px;
+	display: block;
+	border: 2px solid #fff;
+	border-radius: 12px;
+	box-shadow: var(--shadow-sm);
+	object-fit: cover;
+}
+
+.user-avatar--placeholder {
+	display: grid;
+	place-items: center;
+	background: var(--color-primary-soft);
+	color: var(--color-primary-dark);
+	font-size: 20px;
+	font-weight: 800;
+}
+
+.edit-heading img {
+	width: 88px;
+	height: 88px;
+	flex: 0 0 88px;
+	border: 3px solid #fff;
+	border-radius: 14px;
+	box-shadow: var(--shadow-sm);
+	object-fit: cover;
+}
+
+.user-type {
+	display: inline-flex;
+	padding: 3px 7px;
+	border: 1px solid #99f6e4;
+	border-radius: 999px;
+	background: #f0fdfa;
+	color: var(--color-primary-dark);
+	font-size: 9px;
+	font-weight: 800;
+	text-transform: uppercase;
+}
+
+.user-edit-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 9px;
+	margin-top: 14px;
+}
+
+.user-edit-grid label,
+.user-edit-grid > div {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	color: #334155;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.user-edit-grid input {
+	width: 100%;
+	max-width: none;
+	margin: 4px 0 0;
+}
+
+.user-edit-grid > div {
+	padding: 9px 10px;
+	border-radius: var(--radius-sm);
+	background: #fff;
+}
+
+.user-edit-grid > div span {
+	color: var(--color-text-muted);
+	font-size: 9px;
+	text-transform: uppercase;
+}
+
+.user-edit-grid > div strong {
+	margin-top: 3px;
+	overflow-wrap: anywhere;
+}
+
+.card-actions {
+	display: flex;
+	gap: 7px;
+	flex-wrap: wrap;
+	margin-top: 13px;
+	padding-top: 12px;
+	border-top: 1px solid var(--color-border);
+}
+
+.card-actions button {
+	margin: 0;
+}
+
+.secondary-button {
+	border-color: var(--color-border);
+	background: #fff;
+	color: #475569;
+}
+
+.danger-button {
+	border-color: #fecaca;
+	background: #fff;
+	color: var(--color-danger);
+}
+
+.danger-button:hover {
+	border-color: var(--color-danger);
+	background: var(--color-danger-soft);
+	color: #991b1b;
+}
+
+.empty-state {
+	margin: 0;
+	padding: 22px 12px;
+	color: var(--color-text-muted);
+	text-align: center;
+}
+
+@media (max-width: 900px) {
+	.user-columns {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 520px) {
+	.user-column {
+		padding: 14px;
+	}
+
+	.user-edit-grid {
+		grid-template-columns: 1fr;
+	}
+}

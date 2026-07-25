@@ -199,23 +199,10 @@ export class facilityController{
                     f!.sports.push(s)
                 }
             }
-            for (let g of req.body.gallery){
-                if (!f!.gallery){
-                    f!.gallery = []
-                }
-                if (!f!.gallery.includes(g)){
-                    f!.gallery.push(g)
-                }
-            }
+            f!.resources.push(req.body)
             await f!.save()
-            
-            let msg = await FacilitytModel.updateOne({pib: req.body.pib}, {$push: {resources: req.body}})
-            if (msg){
-                res.json("OK")
-            }
-            else{
-                res.json("Greska")
-            }
+
+            res.json("OK")
 
 
         }catch (err) {

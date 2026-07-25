@@ -3,11 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { UserService } from '../services/user-service';
 import { User } from '../models/user';
 import { firstValueFrom } from 'rxjs';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-forgotten-password-component',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './forgotten-password-component.html',
   styleUrl: './forgotten-password-component.css',
 })
@@ -20,6 +20,7 @@ export class ForgottenPasswordComponent implements OnInit{
 
   sent = false;
   user: User | null = null;
+  way = "username"
 
   userService = inject(UserService);
   router = inject(Router)

@@ -16,10 +16,12 @@ import { AthleteCalendatComponent } from '../athlete-calendat-component/athlete-
 export class TrainigComponent implements OnInit {
 
   user: User | null= null;
+  all_trainers: Trainer[] = []
   trainers: Trainer[] = []
   booking_trainer: Trainer | null = null
   trainer_object = ""
   trainer_sport = ""
+  sports: string[] = []
 
 
   router = inject(Router)
@@ -33,7 +35,13 @@ export class TrainigComponent implements OnInit {
     if (!this.user || this.user.type != "athlete"){
       this.router.navigate(["/"])
     }
-    this.trainers = await firstValueFrom(this.stService.getActiveTrainers())
+    this.all_trainers = await firstValueFrom(this.stService.getActiveTrainers())
+    this.trainers = [...this.all_trainers]
+
+    let sports = await firstValueFrom(this.stService.getSports())
+    for (let s of sports){
+      this.sports.push(s.name)
+    }
 
   }
 
@@ -45,6 +53,26 @@ export class TrainigComponent implements OnInit {
   book_trainer(trainer: Trainer){
     this.booking_trainer = trainer
     localStorage.setItem("trainer", JSON.stringify(trainer))
+  }
+
+  searchTrainers() {
+    const objectQuery = this.trainer_object.trim().toLowerCase()
+    const sportQuery = this.trainer_sport.trim().toLowerCase()
+
+    this.trainers = this.all_trainers.filter(trainer => {
+      const matchesObject =
+        !objectQuery ||
+        trainer.facility_name.toLowerCase().includes(objectQuery)
+
+      const matchesSport =
+        !sportQuery ||
+        trainer.specialization.toLowerCase().includes(sportQuery)
+
+      return matchesObject && matchesSport
+    })
+
+    this.booking_trainer = null
+    localStorage.removeItem("trainer")
   }
 
 

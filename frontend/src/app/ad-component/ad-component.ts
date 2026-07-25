@@ -5,6 +5,7 @@ import { Ad } from '../models/ad';
 import { AdService } from '../services/ad-service';
 import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { SportTrainerService } from '../services/sport-trainer-service';
 
 @Component({
   selector: 'app-ad-component',
@@ -17,6 +18,8 @@ export class AdComponent implements OnInit {
   user: User | null= null;
   router = inject(Router)
   adService = inject(AdService)
+  stService = inject(SportTrainerService)
+
   msg = ""
   time_from = 0
   time_to = 0
@@ -25,6 +28,7 @@ export class AdComponent implements OnInit {
   ads: Ad[] = []
   new_ad: Ad = new Ad()
   selected_ad : Ad | null = null
+  sports: string[] = []
 
 
   async ngOnInit(){
@@ -35,6 +39,11 @@ export class AdComponent implements OnInit {
     }
 
     this.ads = await firstValueFrom(this.adService.getAds())
+
+    let sports = await firstValueFrom(this.stService.getSports())
+    for (let s of sports){
+      this.sports.push(s.name)
+    }
   }
 
   logout(){

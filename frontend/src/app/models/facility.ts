@@ -15,7 +15,6 @@ export class Facility {
   allowed_penalties = 1
   description = ""
   approved = false
-  gallery : string[] = [] //mozda stavi galeriju u resurs a onda za sve samo upitom dohvati iz svih resursa
   likes: Like[] = []
   comments: Comment[] = []
   sports: string[] = []

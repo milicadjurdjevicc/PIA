@@ -1,35 +1,95 @@
-<p>admin-user-component works!</p>
+<header class="page-heading">
+    <span class="eyebrow">Administracija</span>
+    <h1>Upravljanje korisnicima</h1>
+    <p>Pregledajte nove zahteve i uređujte postojeće korisničke naloge.</p>
+</header>
 
-Unapproved users:
-@for (user of unapproved_users; track user.username) {
-    <div>
-        <p>{{user.username}} - {{user.email}} - {{user.type}}</p>
-        <button (click)='approve_user(user)'>Odobri</button>
-        <button (click)='reject_user(user)'>Odbij</button>
-        <hr>
-    </div>
-}
+<div class="user-columns">
+    <section class="user-column">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Na čekanju</span>
+                <h2>Neodobreni korisnici</h2>
+            </div>
+            <span>{{ unapproved_users.length }}</span>
+        </div>
 
-<hr>
+        <div class="user-list">
+            @for (user of unapproved_users; track user.username) {
+                <article class="user-card">
+                    <div class="user-summary">
+                        <div class="user-avatar user-avatar--placeholder">
+                            {{ user.username.charAt(0).toUpperCase() }}
+                        </div>
+                        <div>
+                            <h3>{{ user.username }}</h3>
+                            <p>{{ user.email }}</p>
+                            <span class="user-type">{{ user.type }}</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" (click)="approve_user(user)">Odobri</button>
+                        <button type="button" class="danger-button" (click)="reject_user(user)">Odbij</button>
+                    </div>
+                </article>
+            } @empty {
+                <p class="empty-state">Nema korisnika koji čekaju odobrenje.</p>
+            }
+        </div>
+    </section>
 
-Approved users:
-@for (user of approved_users; track user.username) {
-    <div>
-        @if (user == selected_user){<br>
-            <img [src]="user!.image" width="200"> <br>
-            Korisnicko ime: {{user.username}} <br>
-            Ime: <input type="text" [(ngModel)] = user.name> <br>
-            Prezime: <input type="text" [(ngModel)] = user.lastname> <br>
-            Email: {{user.email}} <br>
-            Kontakt telefon: {{user.phone}} <br>
-            Tip: {{user.type}} <br>
-            <button (click) = "update_user(user)">POTVRDI IZMENE</button>
-        }
-        @else{
-            <p>{{user.username}} - {{user.email}} - {{user.type}}</p>
-            <button (click)='select_user(user)'>Izmeni</button>
-            <button (click)='reject_user(user)'>Obrisi</button>
-        }
-        <hr>
-    </div>
-}
+    <section class="user-column">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Aktivni nalozi</span>
+                <h2>Odobreni korisnici</h2>
+            </div>
+            <span>{{ approved_users.length }}</span>
+        </div>
+
+        <div class="user-list">
+            @for (user of approved_users; track user.username) {
+                <article class="user-card" [class.user-card--editing]="user == selected_user">
+                    @if (user == selected_user) {
+                        <div class="edit-heading">
+                            <img [src]="user.image" [alt]="user.username">
+                            <div>
+                                <span class="user-type">{{ user.type }}</span>
+                                <h3>{{ user.username }}</h3>
+                                <p>{{ user.email }}</p>
+                            </div>
+                        </div>
+                        <div class="user-edit-grid">
+                            <label>Ime
+                                <input type="text" [(ngModel)]="user.name">
+                            </label>
+                            <label>Prezime
+                                <input type="text" [(ngModel)]="user.lastname">
+                            </label>
+                            <div><span>Kontakt telefon</span><strong>{{ user.phone }}</strong></div>
+                            <div><span>Tip naloga</span><strong>{{ user.type }}</strong></div>
+                        </div>
+                        <div class="card-actions">
+                            <button type="button" (click)="update_user(user)">Potvrdi izmene</button>
+                        </div>
+                    } @else {
+                        <div class="user-summary">
+                            <img class="user-avatar" [src]="user.image" [alt]="user.username">
+                            <div>
+                                <h3>{{ user.username }}</h3>
+                                <p>{{ user.email }}</p>
+                                <span class="user-type">{{ user.type }}</span>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button type="button" class="secondary-button" (click)="select_user(user)">Izmeni</button>
+                            <button type="button" class="danger-button" (click)="reject_user(user)">Obriši</button>
+                        </div>
+                    }
+                </article>
+            } @empty {
+                <p class="empty-state">Nema odobrenih korisnika.</p>
+            }
+        </div>
+    </section>
+</div>

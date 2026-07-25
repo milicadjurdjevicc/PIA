@@ -1,4 +1,4 @@
-import { Component, inject, OnInit} from '@angular/core';
+import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { User } from '../models/user';
 import { Facility } from '../models/facility';
@@ -18,7 +18,7 @@ import { Comment } from '../models/comment';
   templateUrl: './object-component.html',
   styleUrl: './object-component.css',
 })
-export class ObjectComponent implements OnInit {
+export class ObjectComponent implements OnInit, AfterViewInit, OnDestroy {
 
   user: User | null= null;
   object: Facility | null = null;
@@ -36,6 +36,9 @@ export class ObjectComponent implements OnInit {
   can_like = true
   new_comment = ""
   comments: Comment[] = []
+  private map: L.Map | null = null
+  page = "object"
+  image_preview: string[] = []
 
   router = inject(Router)
   facilityService = inject(FacilityService)
@@ -126,25 +129,46 @@ export class ObjectComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    if (!this.user || this.user.type != "athlete") return
+    this.initializeMap()
+  }
+
+  ngOnDestroy() {
+    this.destroyMap()
+  }
+
+  private initializeMap() {
+    if (!this.user || this.user.type !== "athlete" || !this.object || this.page !== "object") return
+
+    const mapElement = document.getElementById('map')
+    if (!mapElement) return
+
+    this.destroyMap()
+
     let lat = parseFloat(this.object!.location[0])
     let lon = parseFloat(this.object!.location[1])
-    const map = L.map('map').setView(
+    this.map = L.map(mapElement).setView(
       [lat, lon],
       16
     );
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    }).addTo(this.map);
 
     L.marker([
       lat,
       lon
     ])
-      .addTo(map)
+      .addTo(this.map)
       .bindPopup(this.object!.name)
       .openPopup();
+  }
+
+  private destroyMap() {
+    if (this.map) {
+      this.map.remove()
+      this.map = null
+    }
   }
 
   select_sport(sport: string) {
@@ -187,6 +211,37 @@ export class ObjectComponent implements OnInit {
     this.new_comment = ""
     await firstValueFrom(this.facilityService.update(this.object!))
     this.ngOnInit()
+  }
+
+  change_page(page: string){
+    if (page !== "object") {
+      this.destroyMap()
+    }
+
+    this.page = page
+
+    if (page === "object") {
+      setTimeout(() => this.initializeMap())
+    }
+  }
+
+  image_selected(event: Event) {
+    const input = event.target as HTMLInputElement;
+
+    if (!input.files || input.files.length === 0) {
+      return;
+    }
+
+    let selected_file = input.files[0];
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      this.image_preview.push(reader.result as string);
+    };
+
+    reader.readAsDataURL(selected_file);
+    this.new_resource.gallery = this.image_preview;
   }
 
 }

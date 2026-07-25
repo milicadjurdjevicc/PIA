@@ -1,8 +1,66 @@
-<p>admin-object-component works!</p>
+<header class="page-heading">
+    <span class="eyebrow">Administracija</span>
+    <h1>Odobravanje objekata</h1>
+    <p>Pregledajte podatke sportskih objekata pre njihovog objavljivanja.</p>
+</header>
 
-@for (facility of facilities; track facility.pib){
-    Ime objekta: {{facility.name}} <br>
-    PIB: {{facility.pib}} <br>
-    Maticni broj: {{facility.mb}} <br>
-    <button (click) = approve(facility)>ODOBRI</button>
-}
+<div class="section-heading">
+    <h2>Objekti na čekanju</h2>
+    <span>{{ facilities.length }} zahteva</span>
+</div>
+
+<div class="facility-grid">
+    @for (facility of facilities; track facility.pib) {
+        <article class="facility-card">
+            <header class="facility-card__header">
+                <div>
+                    <span class="status-badge">Čeka odobrenje</span>
+                    <h3>{{ facility.name }}</h3>
+                    <p>{{ facility.address }} · {{ facility.city }}</p>
+                </div>
+            </header>
+
+            <div class="facility-details">
+                <div>
+                    <span>PIB</span>
+                    <strong>{{ facility.pib }}</strong>
+                </div>
+                <div>
+                    <span>Matični broj</span>
+                    <strong>{{ facility.mb }}</strong>
+                </div>
+                <div>
+                    <span>Radno vreme</span>
+                    <strong>{{ facility.working_hours[0] }}–{{ facility.working_hours[1] }}h</strong>
+                </div>
+                <div>
+                    <span>Cena po satu</span>
+                    <strong>{{ facility.price }}</strong>
+                </div>
+                <div class="detail-wide">
+                    <span>Sportovi</span>
+                    <div class="sport-chips">
+                        @for (sport of facility.sports; track sport) {
+                            <strong>{{ sport }}</strong>
+                        } @empty {
+                            <em>Nema unetih sportova</em>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (facility.description) {
+                <p class="facility-description">{{ facility.description }}</p>
+            }
+
+            <div class="card-actions">
+                <button type="button" (click)="approve(facility)">Odobri objekat</button>
+            </div>
+        </article>
+    } @empty {
+        <div class="empty-state">
+            <h3>Nema objekata na čekanju</h3>
+            <p>Svi pristigli zahtevi su obrađeni.</p>
+        </div>
+    }
+</div>

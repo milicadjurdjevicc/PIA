@@ -18,8 +18,7 @@ let Facility = new Schema({
     price: Number,
     likes:Array,
     comments: Array,
-    resources: Array,
-    gallery: Array
+    resources: Array
 });
 
 export default mongoose.model("FacilitytModel", Facility, "facilities");

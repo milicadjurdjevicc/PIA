@@ -7,6 +7,8 @@
         <th>Sport</th>
         <th>Termin</th>
         <th>Status</th>
+        <th></th>
+        <th></th>
     </tr>
     @for (reservation of reservations; track reservation){
         <tr>
@@ -20,6 +22,10 @@
             @if (is_cancelable(reservation)){
                 <td><button (click)="deny_reservation(reservation)">Odjavi</button></td>
                 <td><button (click)="confirm_reservation(reservation)">Potvrdi</button></td>
+            }
+            @else {
+                <td></td>
+                <td></td>
             }
         </tr>
     }

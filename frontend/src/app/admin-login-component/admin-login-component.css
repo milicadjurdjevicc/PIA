@@ -1,0 +1,51 @@
+:host {
+	display: grid;
+	min-height: calc(100vh - 96px);
+	place-items: center;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.admin-login {
+	width: min(100%, 460px);
+	padding: clamp(24px, 5vw, 40px);
+	border: 1px solid var(--color-border);
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: var(--shadow-md);
+}
+
+.admin-login > p {
+	color: var(--color-text-muted);
+}
+
+.eyebrow {
+	color: var(--color-primary);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.login-form {
+	display: grid;
+	gap: 7px;
+	margin-top: 22px;
+}
+
+.login-form label {
+	color: #334155;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.login-form input {
+	width: 100%;
+	margin: 0 0 8px;
+}
+
+.greska {
+	margin: 6px 0 0;
+	text-align: center;
+}

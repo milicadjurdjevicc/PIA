@@ -2,12 +2,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { User } from '../models/user';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../services/user-service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-change-password-component',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './change-password-component.html',
   styleUrl: './change-password-component.css',
 })

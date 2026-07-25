@@ -1,57 +1,99 @@
 
 
    @if (user && user.type === "athlete"){
-    <a (click) = "change_page('data')">podaci</a> | 
-    <a (click) = "change_page('reservations')">rezervacije</a> |
-    <a (click) = "change_page('orders')">porudzbine</a> |
-    <a (click) = "change_page('statistics')">statistika</a> |
+    <a (click)="change_page('data')" [class.active]="page === 'data'">podaci</a>
+    <a (click)="change_page('reservations')" [class.active]="page === 'reservations'">rezervacije</a>
+    <a (click)="change_page('orders')" [class.active]="page === 'orders'">porudzbine</a>
+    <a (click)="change_page('statistics')" [class.active]="page === 'statistics'">statistika</a>
     <br>
 
   }
   @else if (user && user.type === "employee"){
-    <a (click) = "change_page('data')">podaci</a> |
-    <a (click) = "change_page('objects')">moji objekti</a> <br>
+    <a (click)="change_page('data')" [class.active]="page === 'data'">podaci</a>
+    <a (click)="change_page('objects')" [class.active]="page === 'objects'">moji objekti</a>
   }
 
 
 @if (page == "data"){
-     <img [src]="user!.image" width="200"> <br>
-    Korisnicko ime: {{user!.username}} <br>
-    Ime: <input type="text" [(ngModel)]="user!.name"><br>
-    Prezime: <input type="text" [(ngModel)]="user!.lastname"> <br>
-    Email: <input type="email" [(ngModel)]="user!.email"> <br>
-    Kontakt telefon <input type="text" [(ngModel)]="user!.phone"> <br>
+    <section class="profile-data">
+        <h2>Lični podaci</h2>
 
+        <div class="profile-form">
+            <div class="profile-row image-row">
+                <span class="profile-label">Profilna slika</span>
+                <div class="profile-image-field">
+                    <div class="profile-image-preview">
+                        <img [src]="image_change ? new_image : user!.image" alt="Profilna slika">
+                    </div>
 
-    @if(image_change){
-        <img [src]="new_image" alt="" width="200"> <br>
-        @if (avatar){
-            <button (click)="cancel_avatar()">Otkazi avatara</button>
-        }
-        @else{
-            <input type="file" accept="image/*" (change)="image_selected($event)"> <br>
-        }
-        <button (click)="generate_avatar()">Generisi avatara</button> <br>
-        <button (click)="toggle_image_change()">Otkazi</button> <br>
-    }
-    @else{
-        <button (click) = toggle_image_change()>Promeni sliku</button> <br>
-    }
+                    <div class="profile-image-controls">
+                        @if (image_change) {
+                            @if (!avatar) {
+                                <input type="file" accept="image/*" (change)="image_selected($event)">
+                            }
+                            <button type="button" (click)="generate_avatar()">Generiši avatar</button>
+                            @if (avatar) {
+                                <button type="button" class="secondary-button" (click)="cancel_avatar()">Otkaži avatar</button>
+                            }
+                            <button type="button" class="secondary-button" (click)="toggle_image_change()">Otkaži promenu</button>
+                        } @else {
+                            <button type="button" (click)="toggle_image_change()">Promeni sliku</button>
+                        }
+                    </div>
+                </div>
+            </div>
 
-    Sportovi:
-    <select multiple size="8">
-        @for (sport of sports; track $index) {
-            <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
-        }
-    </select>  
-    Odabrani sportovi: 
-        @for (sport of selected_sports; track sport) {
-        {{ sport }}
-    }<br>
+            <div class="profile-row">
+                <span class="profile-label">Korisničko ime</span>
+                <strong class="readonly-value">{{ user!.username }}</strong>
+            </div>
 
-    <button (click)="save_profile()">Potvrdi promene</button>
-    {{user_msg}}
-    <hr>
+            <div class="profile-row">
+                <label class="profile-label" for="profileName">Ime</label>
+                <input id="profileName" type="text" [(ngModel)]="user!.name">
+            </div>
+
+            <div class="profile-row">
+                <label class="profile-label" for="profileLastname">Prezime</label>
+                <input id="profileLastname" type="text" [(ngModel)]="user!.lastname">
+            </div>
+
+            <div class="profile-row">
+                <label class="profile-label" for="profileEmail">Email</label>
+                <input id="profileEmail" type="email" [(ngModel)]="user!.email">
+            </div>
+
+            <div class="profile-row">
+                <label class="profile-label" for="profilePhone">Kontakt telefon</label>
+                <input id="profilePhone" type="text" [(ngModel)]="user!.phone">
+            </div>
+
+            <div class="profile-row">
+                <label class="profile-label" for="profileSports">Sportovi</label>
+                <select id="profileSports" multiple size="8">
+                    @for (sport of sports; track $index) {
+                        <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="selected-sports-row">
+                <span>Odabrani sportovi:</span>
+                @if (selected_sports.length) {
+                    <em>{{ selected_sports.join(', ') }}</em>
+                } @else {
+                    <em>Nijedan sport nije odabran.</em>
+                }
+            </div>
+
+            <div class="profile-actions">
+                <button type="button" (click)="save_profile()">Potvrdi promene</button>
+                @if (user_msg) {
+                    <span>{{ user_msg }}</span>
+                }
+            </div>
+        </div>
+    </section>
 }
 
 @if (user&&user.type == "athlete"){
@@ -67,6 +109,7 @@
                 <th (click)="sort(4)">Termin</th>
                 <th (click)="sort(5)">Status</th>
                 <th>Rezervacija/Trening</th>
+                <th></th>
                 
             </tr>
         @for (reservation of reservations; track reservation){
@@ -81,12 +124,16 @@
                         @else{zakazan}
                     </td>
                     <td>trening</td>
+                    <td></td>
                 }
                 @else{
                     <td>{{reservation.status}}</td> 
                     <td>rezervacija</td>
                     @if (is_cancelable(reservation)){
                         <td><button (click)="cancel_reservation(reservation)">Otkaži</button></td>
+                    }
+                    @else{
+                        <td></td>
                     }
                 }
                 
@@ -105,6 +152,7 @@
                 <th>Cena po komadu</th>
                 <th>Ukupna cena</th>
                 <th>Status</th>
+                <th></th>
             </tr>
         @for (order of orders; track $index){
             @for (item of order.items; track item.name){
@@ -118,6 +166,9 @@
                     @if (order.status != "isporuceno" && order.status != "otkazana"){
                         <td><button (click)="cancel_order(order)">Otkaži</button></td>
                     }
+                    @else{
+                        <td></td>
+                    }
                 </tr>
             }
         }
@@ -127,10 +178,10 @@
 
     @if (page === "statistics"){
         Statistika rezervacija po sportovima: <br>
-        <canvas baseChart [data]="barChartData" [type]="barChartType"></canvas>
+        <canvas baseChart [data]="barChartData" [options]="barChartOptions" [type]="barChartType"></canvas>
         <hr>
         Mesecni pregled aktivnosti: <br>
-        <canvas baseChart [data]="lineChartData" [type]="'line'"></canvas>
+        <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="'line'"></canvas>
         <hr>
         Ukupna potrosnja na opremu: {{total_spent}} <br>
     }
@@ -145,6 +196,7 @@
                 <th>Maticni broj</th>
                 <th>Grad</th>
                 <th>Sportovi</th>
+                <th></th>
             </tr>
         @for (object of owned_objects; track object.pib){
             <tr>
@@ -164,27 +216,58 @@
         @if (insert){
 
             @if (json){
-                <input type="file" accept=".json,application/json" (change)="file_selected($event)">
-                <button (click)="toggle_json()">Otkazi</button>
-                <button (click) = save_json()>Sacuvaj</button> <br>
-                {{msg}}
+                <section class="object-create-card">
+                    <div class="form-heading">
+                        <span>Uvoz objekta</span>
+                        <h2>Dodavanje iz JSON datoteke</h2>
+                        <p>Izaberite datoteku sa podacima novog sportskog objekta.</p>
+                    </div>
+                    <label class="file-field" for="objectJson">
+                        JSON datoteka
+                        <input id="objectJson" type="file" accept=".json,application/json" (change)="file_selected($event)">
+                    </label>
+                    <div class="object-form-actions">
+                        <button type="button" class="secondary-button" (click)="toggle_json()">Otkaži</button>
+                        <button type="button" (click)="save_json()">Sačuvaj objekat</button>
+                        @if (msg) { <span>{{ msg }}</span> }
+                    </div>
+                </section>
             }
             @else{
-
-                Naziv: <input type="text" [(ngModel)] = new_object.name> <br>
-                PIB: <input type="number" [(ngModel)] = new_object.pib> <br>
-                Maticni broj: <input type = "text" [(ngModel)] = new_object.mb> <br>
-                Radno vreme od: <input type="number" [(ngModel)] = new_object.working_hours[0]> do: <input type="number" [(ngModel)] = new_object.working_hours[1]> <br>
-                Cena po satu: <input type="number" [(ngModel)]=new_object.price> <br>
-                Dozvoljen broj nepojavljivanja : <input type="number" [(ngModel)]=new_object.allowed_penalties> <br>
-                Adresa: <input type="text" [(ngModel)] = new_object.address>
-                Grad: <input type="text" [(ngModel)] = new_object.city> <br>
-                Opis: <textarea [(ngModel)] = new_object.description></textarea> <br>
-
-                <button (click)="toggle_insert()">Otkazi</button>
-                <button (click) = save()>Sacuvaj</button> 
-                <button (click) = toggle_json()>Uvezi objekat</button>
-                {{msg}}
+                <section class="object-create-card">
+                    <div class="form-heading">
+                        <span>Novi objekat</span>
+                        <h2>Podaci o sportskom objektu</h2>
+                        <p>Unesite osnovne podatke, radno vreme i uslove rezervacije.</p>
+                    </div>
+                    <div class="object-form-grid">
+                        <label>Naziv <input type="text" [(ngModel)]="new_object.name"></label>
+                        <label>PIB <input type="number" [(ngModel)]="new_object.pib"></label>
+                        <label>Matični broj <input type="text" [(ngModel)]="new_object.mb"></label>
+                        <label>Cena po satu <input type="number" [(ngModel)]="new_object.price"></label>
+                        <label>Adresa <input type="text" [(ngModel)]="new_object.address"></label>
+                        <label>Grad <input type="text" [(ngModel)]="new_object.city"></label>
+                        <div class="working-hours-field">
+                            <span>Radno vreme</span>
+                            <div>
+                                <label>Od <input type="number" [(ngModel)]="new_object.working_hours[0]"></label>
+                                <label>Do <input type="number" [(ngModel)]="new_object.working_hours[1]"></label>
+                            </div>
+                        </div>
+                        <label class="penalties-field"><span>Dozvoljen broj nepojavljivanja</span>
+                            <input type="number" [(ngModel)]="new_object.allowed_penalties">
+                        </label>
+                        <label class="field-wide">Opis
+                            <textarea [(ngModel)]="new_object.description"></textarea>
+                        </label>
+                    </div>
+                    <div class="object-form-actions">
+                        <button type="button" class="secondary-button" (click)="toggle_insert()">Otkaži</button>
+                        <button type="button" class="secondary-button" (click)="toggle_json()">Uvezi JSON</button>
+                        <button type="button" (click)="save()">Sačuvaj objekat</button>
+                        @if (msg) { <span>{{ msg }}</span> }
+                    </div>
+                </section>
             }
 
         }

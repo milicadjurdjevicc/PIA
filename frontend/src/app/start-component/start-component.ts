@@ -53,7 +53,7 @@ export class StartComponent implements OnInit{
       ...f,
       likes: f.likes.filter(like => like.positive)
     }));
-    this.liked_facilities.sort((a, b)=> {return a.likes.length - b.likes.length})
+    this.liked_facilities.sort((a, b)=> {return b.likes.length - a.likes.length})
     this.liked_facilities = this.liked_facilities.slice(0, 3)
     
     for (let f of this.all_facilities){

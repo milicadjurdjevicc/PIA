@@ -1,0 +1,94 @@
+SPORTSPHERE - DEPENDENCIES
+==========================
+
+Sistemski preduslovi
+--------------------
+- Node.js
+- npm
+- MongoDB (lokalna instalacija ili dostupna MongoDB instanca)
+
+
+FRONTEND (frontend/package.json)
+-------------------------------
+Produkcijske biblioteke:
+- @angular/cdk ^20.2.14
+- @angular/common ^20.3.0
+- @angular/compiler ^20.3.0
+- @angular/core ^20.3.0
+- @angular/forms ^20.3.0
+- @angular/platform-browser ^20.3.0
+- @angular/router ^20.3.0
+- @dicebear/collection ^9.4.2
+- @dicebear/core ^9.4.3
+- @dicebear/styles ^10.2.0
+- @fullcalendar/angular ^6.1.21
+- @fullcalendar/core ^6.1.21
+- @fullcalendar/daygrid ^6.1.21
+- @fullcalendar/interaction ^6.1.21
+- @fullcalendar/timegrid ^6.1.21
+- chart.js ^4.5.1
+- jspdf ^4.2.1
+- jspdf-autotable ^5.0.8
+- leaflet ^1.9.4
+- ng2-charts ^8.0.0
+- rxjs ~7.8.0
+- temporal-polyfill ^1.0.1
+- tslib ^2.3.0
+- zone.js ~0.15.0
+
+Razvojne biblioteke:
+- @angular/build ^20.3.6
+- @angular/cli ^20.3.6
+- @angular/compiler-cli ^20.3.0
+- @types/jasmine ~5.1.0
+- @types/leaflet ^1.9.21
+- jasmine-core ~5.9.0
+- karma ~6.4.0
+- karma-chrome-launcher ~3.2.0
+- karma-coverage ~2.2.0
+- karma-jasmine ~5.1.0
+- karma-jasmine-html-reporter ~2.1.0
+- typescript ~5.9.2
+
+Instalacija frontenda:
+  cd frontend
+  npm ci
+
+Pokretanje frontenda:
+  npm start
+
+
+BACKEND (backend_Node/package.json)
+----------------------------------
+Produkcijske biblioteke:
+- @dicebear/collection ^9.4.2
+- @dicebear/core ^9.4.3
+- cors ^2.8.5
+- express ^5.2.1
+- mongodb ^7.0.0
+- mongoose ^9.1.5
+
+Razvojne biblioteke:
+- @types/cors ^2.8.19
+- @types/express ^5.0.6
+- @types/node ^25.0.9
+- typescript (obavezan za komandu "npm run build"; trenutno nije naveden u
+  backend_Node/package.json)
+
+Instalacija backenda:
+  cd backend_Node
+  npm ci
+  npm install --save-dev typescript
+
+Pokretanje backenda:
+  npm start
+
+
+NAPOMENE
+--------
+- package-lock.json fajlovi već postoje u frontend i backend_Node direktorijumima,
+  zato je preporučena komanda "npm ci".
+- Nije potrebno ručno instalirati svaku biblioteku pojedinačno.
+- Korenski package.json sadrži samo @fullcalendar/angular ^7.0.1, ali aplikacija
+  koristi frontend/package.json i FullCalendar 6.1.21. Za pokretanje aplikacije
+  nije potreban "npm install" u korenu projekta.

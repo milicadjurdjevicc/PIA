@@ -1,8 +1,18 @@
-<b>Ulogujte se</b>
-<hr />
-    Korisnicko ime: <input type='text' name='kor_ime' [(ngModel)]='username'> <br>
-    Lozinka:<input type='password' name='lozinka' [(ngModel)]='password'> <br>
+<section class="admin-login">
+	<span class="eyebrow">Administracija</span>
+	<h1>Prijava administratora</h1>
+	<p>Unesite pristupne podatke za administrativni panel.</p>
 
-    <input type='button' value='Prijava' (click)='login()'>
+	<div class="login-form">
+		<label for="adminUsername">Korisničko ime</label>
+		<input id="adminUsername" type="text" name="kor_ime" [(ngModel)]="username" autocomplete="username">
 
-<span class='greska'>{{msg}}</span>
+		<label for="adminPassword">Lozinka</label>
+		<input id="adminPassword" type="password" name="lozinka" [(ngModel)]="password" autocomplete="current-password">
+
+		<button type="button" (click)="login()">Prijavi se</button>
+		@if (msg) {
+			<p class="greska" role="alert">{{ msg }}</p>
+		}
+	</div>
+</section>

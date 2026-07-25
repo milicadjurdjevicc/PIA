@@ -8,10 +8,11 @@ import { Facility } from '../models/facility';
 import { FacilityService } from '../services/facility-service';
 import { createAvatar } from '@dicebear/core';
 import { avataaars } from '@dicebear/collection';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-registration-component',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './registration-component.html',
   styleUrl: './registration-component.css',
 })

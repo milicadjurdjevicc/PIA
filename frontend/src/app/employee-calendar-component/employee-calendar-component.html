@@ -1,14 +1,5 @@
 <section class="calendar-shell">
-	<div class="calendar-header">
-		<button type="button" class="nav-button" (click)="previousWeek()">&#8249; Prethodna nedelja</button>
-
-		<div class="range-label">
-			<span>Kalendarski pregled zaposlenog</span>
-			<span class="range-subtitle">{{ currentRangeLabel }}</span>
-		</div>
-
-		<button type="button" class="nav-button" (click)="nextWeek()">Sledeća nedelja &#8250;</button>
-	</div>
+	<h2 class="calendar-title">Kalendarski pregled zaposlenog</h2>
 
 	<div class="selector-row">
 		<div class="selector-group">
@@ -45,47 +36,15 @@
 		</div>
 	</div>
 
-	<div class="calendar-grid calendar-grid--header">
-		<div class="corner-cell"></div>
-
-		@for (day of days; track day.dateLabel) {
-			<div class="day-header">
-				<div class="day-name">{{ day.label }}</div>
-				<div class="day-date">{{ day.dateLabel }}</div>
-			</div>
-		}
-	</div>
-
-	<div class="calendar-grid calendar-grid--body">
-		@for (hour of hours; track hour) {
-			<div class="time-label">{{ hour.toString().padStart(2, '0') }}:00</div>
-
-			@for (day of days; track day.dateLabel; let dayIndex = $index) {
-				<div
-					class="slot"
-					[class.slot--free]="cellState(dayIndex, hour) === 'free'"
-					[class.slot--reservation]="cellState(dayIndex, hour) === 'reservation'"
-					[class.slot--training]="cellState(dayIndex, hour) === 'training'"
-					[class.slot--drop-target]="dropTargetKey === cellKey(dayIndex, hour)"
-					[class.slot--dragging]="draggedReservationId === cellReservationId(dayIndex, hour)"
-					[draggable]="canDragAndDropReservations && cellIsStart(dayIndex, hour) && cellState(dayIndex, hour) !== 'free'"
-					(dragstart)="onSlotDragStart(dayIndex, hour, $event)"
-					(dragend)="onSlotDragEnd()"
-					(dragover)="onSlotDragOver(dayIndex, hour, $event)"
-					(drop)="onSlotDrop(dayIndex, hour, $event)"
-				>
-					@if (cellState(dayIndex, hour) !== 'free' && cellIsStart(dayIndex, hour)) {
-						<span class="slot-label">{{ cellLabel(dayIndex, hour) }}</span>
-						<span class="slot-time">{{ cellTimeLabel(dayIndex, hour) }}</span>
-					}
-				</div>
-			}
-		}
-	</div>
+	<full-calendar [options]="calendarOptions"></full-calendar>
 
 	<div class="legend">
 		<span class="legend-item"><i class="legend-box legend-box--free"></i> Slobodno</span>
 		<span class="legend-item"><i class="legend-box legend-box--reservation"></i> Rezervacija</span>
 		<span class="legend-item"><i class="legend-box legend-box--training"></i> Trening</span>
 	</div>
+
+	@if (!canDragAndDropReservations && selectedResource) {
+		<p class="calendar-hint">Pomeranje termina je dostupno samo za zatvorene elemente.</p>
+	}
 </section>

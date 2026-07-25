@@ -1,19 +1,61 @@
-NAPRAVITE OGLAS:
+<section class="ad-create-section">
+<div class="section-heading">
+    <span class="eyebrow">Novi oglas</span>
+    <h1>Pronađite saigrače</h1>
+    <p>Unesite termin i broj potrebnih učesnika.</p>
+</div>
 
-<form>
-    Sport: <input type="text" [(ngModel)]="new_ad.sport" name="sport" required><br>
-    Grad: <input type="text" [(ngModel)]="new_ad.city" name="city" required><br>
-    Datum: <input type="date" [(ngModel)]="date" name="date" required><br>
-    Vreme od: <input type="number" [(ngModel)]="time_from" name="time" required>
-    do: <input type="number" [(ngModel)]="time_to" name="end_time" required><br>
-    Preostali broj: <input type="number" [(ngModel)]="new_ad.remaining_number" name="remaining_number" required><br>
-    <button (click) = "save_ad()">Sacuvaj</button> <br>
-    {{msg}}
+<form class="ad-form">
+    <div class="field">
+        <label for="adCity">Grad</label>
+        <input id="adCity" type="text" [(ngModel)]="new_ad.city" name="city" required>
+    </div>
+
+    <div class="field">
+        <label for="adDate">Datum</label>
+        <input id="adDate" type="date" [(ngModel)]="date" name="date" required>
+    </div>
+
+    <div class="field">
+        <label for="adSport">Sport</label>
+        <select id="adSport" [(ngModel)]="new_ad.sport" name="sport" required>
+            @for (sport of sports; track $index) {
+                <option [value]="sport">{{ sport }}</option>
+            }
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="remainingPlayers">Potreban broj učesnika</label>
+        <input id="remainingPlayers" type="number" min="1" [(ngModel)]="new_ad.remaining_number" name="remaining_number" required>
+    </div>
+
+    <div class="field field--wide">
+        <span class="field-label">Vreme</span>
+        <div class="time-fields">
+            <label>
+                Od
+                <input type="number" min="0" max="23" [(ngModel)]="time_from" name="time" required>
+            </label>
+            <label>
+                Do
+                <input type="number" min="1" max="24" [(ngModel)]="time_to" name="end_time" required>
+            </label>
+        </div>
+    </div>
+
+    <div class="form-actions field--wide">
+        <button type="button" (click)="save_ad()">Sačuvaj oglas</button>
+        @if (msg) {
+            <span class="form-message">{{ msg }}</span>
+        }
+    </div>
 </form>
+</section>
 
 <hr>
 
-AKTIVNI OGLASI:
+<h2>Aktivni oglasi</h2>
 <table>
     <tr>
         <th>Vlasnik</th>
@@ -21,6 +63,8 @@ AKTIVNI OGLASI:
         <th>Grad</th>
         <th>Termin</th>
         <th>Preostali broj</th>
+        <th></th>
+        <th></th>
     </tr>
     @for (ad of ads; track $index) {
         <tr>
@@ -35,6 +79,11 @@ AKTIVNI OGLASI:
             }
             @else if (is_appliable(ad)){
                 <td><button (click) = "apply(ad)">Prijavi se</button></td>
+                <td></td>
+            }
+            @else {
+                <td></td>
+                <td></td>
             }
         </tr>
         @if (ad === selected_ad){

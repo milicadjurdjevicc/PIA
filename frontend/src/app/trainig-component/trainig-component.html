@@ -1,9 +1,42 @@
-PRETRAGA: 
-<input type="text" [(ngModel)] = trainer_object placeholder = "Ime objekta"> 
-<input type="text" [(ngModel)] = trainer_sport placeholder = "Sport">
+<section class="trainer-search">
+    <div class="trainer-search__heading">
+        <span class="eyebrow">Pronađite trenera</span>
+        <h1>Pretraga treninga</h1>
+        <p>Pretražite dostupne trenere prema sportskom objektu i sportu.</p>
+    </div>
 
+    <div class="trainer-search__fields">
+        <div class="field">
+            <label for="trainerObject">Sportski objekat</label>
+            <input
+                id="trainerObject"
+                type="text"
+                [(ngModel)]="trainer_object"
+                placeholder="Unesite ime objekta"
+            >
+        </div>
 
-TRENERI:
+        <div class="field">
+            <label for="trainerSport">Sport</label>
+            <select id="trainerSport" [(ngModel)]="trainer_sport">
+                <option value="">Izaberite sport</option>
+                @for (sport of sports; track $index) {
+                    <option [value]="sport">{{ sport }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="trainer-search__actions">
+            <span aria-hidden="true">Akcija</span>
+            <button type="button" (click)="searchTrainers()">Pretraži trenere</button>
+        </div>
+    </div>
+</section>
+
+<div class="section-heading">
+    <h2>Treneri</h2>
+    <span>{{ trainers.length }} dostupnih</span>
+</div>
 
 <table>
     <tr>
@@ -13,6 +46,7 @@ TRENERI:
         <th>Specijalizacija</th>
         <th>Cena</th>
         <th>Ocena</th>
+        <th></th>
     </tr>
     @for (trainer of trainers; track trainer){
         <tr>
@@ -28,9 +62,9 @@ TRENERI:
 </table>
 
 @if (booking_trainer) {
-
-    REZERVACIJA TRENERA:
+    <div class="booking-heading">
+        <span class="eyebrow">Izabrani trener</span>
+        <h2>Rezervacija treninga sa {{ booking_trainer.name }}</h2>
+    </div>
     <app-athlete-calendat-component></app-athlete-calendat-component>
-
-
 }

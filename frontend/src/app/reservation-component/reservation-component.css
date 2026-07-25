@@ -1,0 +1,12 @@
+:host {
+	display: block;
+}
+
+table {
+	margin-top: 0;
+}
+
+td:nth-last-child(-n + 2) {
+	width: 1%;
+	white-space: nowrap;
+}

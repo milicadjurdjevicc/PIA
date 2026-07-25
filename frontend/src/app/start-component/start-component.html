@@ -1,77 +1,129 @@
+<header class="page-heading">
+	<div>
+		<span class="eyebrow">SportSphere Hub</span>
+		<h1>Pronađite pravi sportski objekat</h1>
+		<p>U sistemu postoji čak <strong>{{ all_facilities.length }}</strong> aktivnih sportskih objekata.</p>
+	</div>
+</header>
 
-<p>U sistemu postoji cak {{all_facilities.length}} aktivnih sportskih objekata</p>
-<hr>
+<section class="page-section">
+	<div class="section-heading">
+		<h2>Aktuelne promocije</h2>
+		<span>{{ promotions.length }} ponuda</span>
+	</div>
 
-Aktuelne promocije:
-<br> <br>
+	<div class="card-grid">
+		@for (promotion of promotions; track $index) {
+			<article class="info-card promotion-card">
+				<span class="card-kicker">{{ promotion.facility_name }}</span>
+				<h3>{{ promotion.name }}</h3>
+				<p>{{ promotion.sport }}</p>
+				<strong class="discount">
+					{{ promotion.discount }}@if (promotion.discount_type === "percentage") {<span>%</span>}
+				</strong>
+				<small>{{ promotion.valid_from | date }} – {{ promotion.valid_to | date }}</small>
+			</article>
+		} @empty {
+			<p class="empty-state">Trenutno nema aktivnih promocija.</p>
+		}
+	</div>
+</section>
 
-@for (promotion of promotions; track $index){
-    {{promotion.name}} - {{promotion.facility_name}}<br>
-    Sport: {{promotion.sport}} <br>
-    Vrednost popusta: {{promotion.discount}} 
-    @if (promotion.discount_type === "percentage"){
-        %
-    }
-    <br>
-    Period vazenja od: {{promotion.valid_from | date}} do: {{promotion.valid_to | date}} <br>
-    <hr>
-}
+<section class="page-section">
+	<div class="section-heading">
+		<h2>Najpopularniji objekti</h2>
+		<span>Top 3 po broju sviđanja</span>
+	</div>
 
-<hr>
+	<div class="card-grid">
+		@for (f of liked_facilities; track f.pib) {
+			<article class="info-card">
+				<span class="card-kicker">{{ f.city }}</span>
+				<h3>{{ f.name }}</h3>
+				<p>{{ f.address }}</p>
+				<small>PIB: {{ f.pib }} · Matični broj: {{ f.mb }}</small>
+				<button type="button" (click)="details(f)">Detalji</button>
+			</article>
+		} @empty {
+			<p class="empty-state">Još nema rangiranih objekata.</p>
+		}
+	</div>
+</section>
 
-TOP 3 LAJKOVANA OBJEKTA: <br><br>
+<section class="page-section search-section">
+	<div class="section-heading">
+		<h2>Pretraga objekata</h2>
+		<span>Filtrirajte rezultate prema svojim potrebama</span>
+	</div>
 
-@for (f of liked_facilities; track f.pib){
-    {{liked_facilities[0].name}} <br>
-    PIB: {{liked_facilities[0].pib}} <br>
-    Maticni broj: {{liked_facilities[0].mb}} <br>
-    Adresa: {{liked_facilities[0].address}} <br>
-    Grad: {{liked_facilities[0].city}} <br>
-    <hr>
-}
+	<div class="filters">
+		<div class="filter-field">
+			<label for="facilityName">Naziv</label>
+			<input id="facilityName" type="text" [(ngModel)]="search_text" placeholder="Unesite naziv">
+		</div>
 
- <hr>
-PRETRAGA: <br>
-Naziv: <input type="text" [(ngModel)]="search_text"> | 
-Gradovi: 
-<select multiple>
-    @for (city of cities; track $index) {
-        <option [value]="city" (click)="select_city(city)">{{ city }}</option>
-    }
-</select> | 
-Sport:
-<select size="8" [(ngModel)]="selected_sport">
-    @for (sport of sports; track $index) {
-        <option [value]="sport">{{ sport }}</option>
-    }
-</select>  |
-<select name="open" [(ngModel)]="type">
-    <option value="open">Otvoren</option>
-    <option value="closed">Zatvoren</option>
-</select>|
-<input type="checkbox" [(ngModel)]="free"> Slobodni termini danas <br>
-<button (click) = "search()">Prikazi</button>
+		<div class="filter-field">
+			<label for="cityFilter">Gradovi</label>
+			<select id="cityFilter" multiple>
+				@for (city of cities; track $index) {
+					<option [value]="city" (click)="select_city(city)">{{ city }}</option>
+				}
+			</select>
+		</div>
 
-@for (city of selected_cities; track $index){
-    {{city}} 
-}
+		<div class="filter-field">
+			<label for="sportFilter">Sport</label>
+			<select id="sportFilter" size="8" [(ngModel)]="selected_sport">
+				@for (sport of sports; track $index) {
+					<option [value]="sport">{{ sport }}</option>
+				}
+			</select>
+		</div>
 
+		<div class="filter-field">
+			<label for="typeFilter">Tip elementa</label>
+			<select id="typeFilter" name="open" [(ngModel)]="type">
+				<option value="open">Otvoren</option>
+				<option value="closed">Zatvoren</option>
+			</select>
 
-<hr>
- 
-<table>
-    <tr>
-        <th (click) = "sort(0)">NAZIV</th>
-        <th (click) = "sort(1)">GRAD</th>
-        <th (click) = "sort(2)">SPORT</th>
-        <th></th>
-    </tr>
-    @for (f of facilities; track f.pib){
-        <tr>
-            <td>{{f.name}}</td>
-            <td>{{f.city}}</td>
-            <td>{{f.sports.join(", ")}}</td>
-            <td><button (click) = "details(f)">Detalji</button></td>
-        </tr>
-    }
-</table>
+			<label class="checkbox-field">
+				<input type="checkbox" [(ngModel)]="free">
+				Slobodni termini danas
+			</label>
+		</div>
+
+		<button type="button" class="search-button" (click)="search()">Prikaži rezultate</button>
+	</div>
+
+	@if (selected_cities.length) {
+		<div class="chips">
+			@for (city of selected_cities; track $index) {
+				<span>{{ city }}</span>
+			}
+		</div>
+	}
+
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th (click)="sort(0)">Naziv</th>
+					<th (click)="sort(1)">Grad</th>
+					<th (click)="sort(2)">Sport</th>
+					<th><span class="sr-only">Akcije</span></th>
+				</tr>
+			</thead>
+			<tbody>
+				@for (f of facilities; track f.pib) {
+					<tr>
+						<td><strong>{{ f.name }}</strong></td>
+						<td>{{ f.city }}</td>
+						<td>{{ f.sports.join(", ") }}</td>
+						<td><button type="button" (click)="details(f)">Detalji</button></td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</section>

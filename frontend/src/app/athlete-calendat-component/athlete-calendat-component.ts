@@ -137,6 +137,12 @@ export class AthleteCalendatComponent implements OnInit {
         this.resources = this.resources.filter(r => r.open === false);
       }
 
+      if (filters.free) {
+        this.resources = await this.filterResourcesWithFreeSlotsToday(
+          this.resources
+        );
+      }
+
       this.selected_resource = this.resources[0] ?? new Resource();
 
       const sports = await firstValueFrom(
@@ -164,6 +170,15 @@ export class AthleteCalendatComponent implements OnInit {
   }
 
   async loadReservations() {
+    if (!this.object || !this.resources.length && !this.trainer) {
+      this.reservations = [];
+      this.calendarOptions = {
+        ...this.calendarOptions,
+        events: []
+      };
+      return;
+    }
+
     this.reservations = await firstValueFrom(this.reservationService.getForFacilityAndCourt(
       this.selected_resource.facility,
       this.selected_resource.name
@@ -192,13 +207,99 @@ export class AthleteCalendatComponent implements OnInit {
     };
   }
 
+  private async filterResourcesWithFreeSlotsToday(
+    resources: Facility['resources']
+  ) {
+    if (!this.object) {
+      return [];
+    }
+
+    const todayKey = this.formatDateKey(new Date());
+
+    const filtered = await Promise.all(
+      resources.map(async (resource) => {
+        const reservations = await firstValueFrom(
+          this.reservationService.getForFacilityAndCourt(
+            this.object!.pib,
+            resource.name
+          )
+        ).catch(() => []) as Reservation[];
+
+        return this.resourceHasFreeSlotToday(
+          reservations,
+          this.object!,
+          todayKey
+        )
+          ? resource
+          : null;
+      })
+    );
+
+    return filtered.filter(
+      (resource): resource is Resource => resource !== null
+    );
+  }
+
+  private resourceHasFreeSlotToday(
+    reservations: Reservation[],
+    facility: Facility,
+    todayKey: string
+  ) {
+    const workingStart = facility.working_hours[0];
+    const workingEnd = facility.working_hours[1];
+
+    for (let hour = workingStart; hour < workingEnd; hour++) {
+      const slotTaken = reservations.some(
+        reservation => this.slotOccupiesHour(
+          reservation,
+          todayKey,
+          hour
+        )
+      );
+
+      if (!slotTaken) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private slotOccupiesHour(
+    reservation: Reservation,
+    todayKey: string,
+    hour: number
+  ) {
+    const start = new Date(reservation.date);
+    if (this.formatDateKey(start) !== todayKey) {
+      return false;
+    }
+
+    const duration = Math.max(1, Number(reservation.duration) || 1);
+    const reservationStartHour = start.getHours();
+    const reservationEndHour = reservationStartHour + duration;
+
+    return hour >= reservationStartHour && hour < reservationEndHour;
+  }
+
+  private formatDateKey(date: Date) {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day = `${date.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   async previousResource() {
 
+    console.log("previousResource called");
+
     if (!this.resources.length) {
+      console.log("No resources available.");
       return;
     }
 
     this.selected_resource_index = (this.selected_resource_index - 1 + this.resources.length) % this.resources.length;
+    console.log("Selected resource index:", this.selected_resource_index);
 
     this.selected_resource =
       this.resources[this.selected_resource_index];

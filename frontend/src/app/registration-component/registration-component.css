@@ -1,0 +1,254 @@
+:host {
+	display: grid;
+	min-height: calc(100vh - 96px);
+	place-items: center;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.registration-card {
+	width: min(100%, 860px);
+	padding: clamp(24px, 4vw, 40px);
+	border: 1px solid var(--color-border);
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: var(--shadow-md);
+}
+
+.registration-heading {
+	margin-bottom: 22px;
+	text-align: center;
+}
+
+.registration-heading h1 {
+	margin: 5px 0 8px;
+}
+
+.registration-heading p {
+	margin: 0;
+	color: var(--color-text-muted);
+}
+
+.eyebrow {
+	color: var(--color-primary);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+form {
+	display: grid;
+	grid-template-columns: minmax(150px, 0.65fr) minmax(240px, 1.35fr);
+	gap: 7px 16px;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: #fff;
+}
+
+form input,
+form select,
+form textarea {
+	width: 100%;
+}
+
+.image-form-row {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: minmax(150px, 0.65fr) minmax(240px, 1.35fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.image-field-label {
+	padding-top: 14px;
+	font-weight: 600;
+}
+
+.image-field {
+	min-width: 0;
+	width: 100%;
+	display: grid;
+	grid-template-columns: 160px minmax(0, 1fr);
+	gap: 14px;
+	align-items: start;
+	padding: 14px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-muted);
+}
+
+.image-preview {
+	width: 160px;
+	height: 160px;
+	margin: 0;
+	overflow: hidden;
+	border: 4px solid #fff;
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: var(--shadow-sm);
+}
+
+.image-preview img {
+	width: 100%;
+	height: 100%;
+	display: block;
+	object-fit: cover;
+}
+
+.image-controls {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.image-controls input[type="file"] {
+	width: 100%;
+	margin: 0;
+}
+
+.button-group {
+	display: flex;
+	align-items: stretch;
+	flex-direction: column;
+	gap: 7px;
+}
+
+.button-group button {
+	width: 100%;
+	margin: 0;
+}
+
+.form-row {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: minmax(150px, 0.65fr) minmax(240px, 1.35fr);
+	gap: 16px;
+	align-items: center;
+}
+
+.form-row label {
+	font-weight: 600;
+}
+
+.form-row select {
+	width: 100%;
+	margin: 0;
+}
+
+.sports-form-row {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: minmax(150px, 0.65fr) minmax(240px, 1.35fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.sports-form-row label {
+	padding-top: 8px;
+	font-weight: 600;
+}
+
+.sports-form-row select {
+	width: 100%;
+	margin: 0;
+}
+
+.selected-sports {
+	grid-column: 1 / -1;
+	width: 100%;
+	display: flex;
+	gap: 7px;
+	flex-wrap: wrap;
+	padding: 10px 12px;
+	border-radius: var(--radius-sm);
+	background: #f0fdfa;
+	color: var(--color-text-muted);
+	font-size: 12px;
+}
+
+.selected-sports span {
+	color: #334155;
+	font-weight: 700;
+}
+
+.selected-sports em {
+	color: var(--color-primary-dark);
+	overflow-wrap: anywhere;
+}
+
+.secondary-button {
+	border-color: var(--color-border);
+	background: #fff;
+	color: #475569;
+}
+
+.secondary-button:hover {
+	border-color: #94a3b8;
+	background: #f8fafc;
+	color: var(--color-text);
+}
+
+.greska {
+	display: block;
+	margin-top: 14px;
+	text-align: center;
+}
+
+.registration-footer {
+	display: flex;
+	justify-content: center;
+	gap: 7px;
+	flex-wrap: wrap;
+	margin-top: 22px;
+	padding-top: 18px;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-muted);
+	font-size: 12px;
+}
+
+.registration-footer a:last-child {
+	width: 100%;
+	text-align: center;
+}
+
+@media (max-width: 640px) {
+	form {
+		display: block;
+	}
+
+	.form-row {
+		display: flex;
+		align-items: stretch;
+		flex-direction: column;
+		gap: 5px;
+		margin: 12px 0;
+	}
+
+	.sports-form-row {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		margin: 12px 0;
+	}
+
+	.image-form-row {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		margin: 12px 0;
+	}
+
+	.image-field {
+		grid-template-columns: 1fr;
+	}
+
+	.image-preview {
+		margin: 0 auto;
+	}
+
+}

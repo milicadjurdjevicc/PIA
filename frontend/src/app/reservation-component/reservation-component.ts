@@ -44,6 +44,8 @@ export class ReservationComponent implements OnInit {
     let reservationDate = new Date(reservation.date);
     let diffInMs = reservationDate.getTime() - now.getTime();
     let diffInMins = diffInMs / (1000 * 60);
+    console.log(now, reservationDate)
+    console.log(diffInMins, reservation.status)
     return diffInMins >= -10 && reservation.status === "cekanje";
   }
 

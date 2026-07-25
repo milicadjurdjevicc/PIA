@@ -1,14 +1,33 @@
+<section class="auth-card">
+	<div class="auth-heading">
+		<span class="eyebrow">Dobro došli</span>
+		<h1>Prijava</h1>
+		<p>Pristupite svom Sport Portal nalogu.</p>
+	</div>
 
-<a routerLink="/register">Registracija</a> |
-<a routerLink = "/">Pocetna</a> <br>
-<hr>
-Korisnicko ime:<input type='text' name='kor_ime' [(ngModel)]='username'> <br>
-Lozinka: <input type='password' name='lozinka' [(ngModel)]='password'> <br>
-Tip: <select name="tip" [(ngModel)]='type'>
-        <option value="athlete">Sportista</option>
-        <option value="employee">Radnik</option>
-    </select> <br>
-<a routerLink="/forgot-password">Zaboravljena lozinka</a><br>
-<input type='button' value='Prijava' (click)='login()'>
+	<div class="auth-form">
+		<label for="username">Korisničko ime</label>
+		<input id="username" type="text" name="kor_ime" [(ngModel)]="username" autocomplete="username">
 
-<span class='greska'>{{msg}}</span>
+		<label for="password">Lozinka</label>
+		<input id="password" type="password" name="lozinka" [(ngModel)]="password" autocomplete="current-password">
+
+		<label for="userType">Tip naloga</label>
+		<select id="userType" name="tip" [(ngModel)]="type">
+			<option value="athlete">Sportista</option>
+			<option value="employee">Radnik</option>
+		</select>
+
+		<a class="forgot-link" routerLink="/forgot-password">Zaboravili ste lozinku?</a>
+		<button type="button" (click)="login()">Prijavi se</button>
+		@if (msg) {
+			<p class="greska" role="alert">{{ msg }}</p>
+		}
+	</div>
+
+	<div class="auth-footer">
+		<span>Nemate nalog?</span>
+		<a routerLink="/register">Registrujte se</a>
+		<a routerLink="/">Nazad na početnu</a>
+	</div>
+</section>

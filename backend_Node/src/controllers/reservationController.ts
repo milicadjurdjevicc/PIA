@@ -50,7 +50,7 @@ export class ReservationController{
 				...reservation,
 				date: start,
 				duration: duration,
-				status: "pending",
+				status: "cekanje",
 			});
 
 			res.json("OK");

@@ -1,55 +1,136 @@
-<p>admin-sport-component works!</p>
+<header class="page-heading">
+    <span class="eyebrow">Administracija</span>
+    <h1>Sportovi i treneri</h1>
+    <p>Upravljajte sportovima, podacima trenera i njihovim statusom.</p>
+</header>
 
+<section class="admin-section sport-section">
+    <div class="section-heading">
+        <div>
+            <h2>Sportovi</h2>
+        </div>
+        <span>{{ sports.length }} sportova</span>
+    </div>
 
-DODAVANJE SPORTOVA <br>
+    <div class="sport-chips">
+        @for (sport of sports; track sport) {
+            <span>{{ sport }}</span>
+        } @empty {
+            <em>Još nema unetih sportova.</em>
+        }
+    </div>
 
-@for (sport of sports; track sport){
-    {{sport}} <br>
-}
-<input type="text" [(ngModel)] = new_sport> <button (click) = "add_sport()">DODAJ</button>
-
-<hr>
-
-RAD SA TRENERIMA <br>
-
- @for(trainer of trainers; track trainer.name){
-    
-    @if (trainer == selected_trainer){
-        Ime: {{trainer.name}} <br>
-        PIB objekta: {{trainer.facility_pib}} <br>
-        Ocena: <input type="number" [(ngModel)] = trainer.grade>  | 
-        Cena: <input type = "number" [(ngModel)] = trainer.price> <br>
-        Specijalizacija: {{trainer.specialization}} <br>
-        <button (click) = edit_trainer(trainer)>POTVRDI PROMENE </button> 
+    <div class="inline-form">
+        <label for="newSport">Novi sport</label>
+        <input id="newSport" type="text" [(ngModel)]="new_sport" placeholder="Unesite naziv sporta">
+        <button type="button" (click)="add_sport()">Dodaj sport</button>
+    </div>
+    @if (sport_msg) {
+        <p class="form-message">{{ sport_msg }}</p>
     }
-    @else{
-        <br>{{trainer.name}} | {{trainer.price}} | {{trainer.grade}} 
-        <button (click) = "select_trainer(trainer)">IZMENI</button> 
-    }
-    <button (click) = toggle_active(trainer)>
-        @if (trainer.active){DEAKTIVIRAJ}
-        @else {AKTIVIRAJ}</button>
-    <hr>
+</section>
 
- }
+<section class="admin-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Upravljanje</span>
+            <h2>Treneri</h2>
+        </div>
+        <span>{{ trainers.length }} trenera</span>
+    </div>
 
- <hr><br><br>
+    <div class="trainer-grid">
+        @for (trainer of trainers; track trainer.name) {
+            <article class="trainer-card" [class.trainer-card--inactive]="!trainer.active">
+                <div class="trainer-card__heading">
+                    <div>
+                        <span class="status-badge" [class.status-badge--inactive]="!trainer.active">
+                            {{ trainer.active ? 'Aktivan' : 'Neaktivan' }}
+                        </span>
+                        <h3>{{ trainer.name }}</h3>
+                    </div>
+                </div>
 
- UBACIVANJE NOVOG TRENERA <br>
+                <div class="trainer-details">
+                    <div><span>Objekat</span><strong>{{ trainer.facility_name }}</strong></div>
+                    <div><span>Element</span><strong>{{ trainer.court!.name }}</strong></div>
+                    <div><span>Ocena</span><strong>{{ trainer.grade }}</strong></div>
+                    <div><span>Cena</span><strong>{{ trainer.price }}</strong></div>
+                    <div>
+                        <span>Specijalizacija</span>
+                        <strong class="specialization-chip">{{ trainer.specialization }}</strong>
+                    </div>
+                </div>
 
-Ime: <input type="text" [(ngModel)] = new_trainer.name> <br>
-PIB objekta <input type = "number" [(ngModel)] = new_trainer_facility_pib><br>
-Ime sale u objektu <input type = "text" [(ngModel)] = new_trainer_court><br>
-cena: <input type="number" [(ngModel)] = new_trainer.price><br>
-ocena: <input type="number" [(ngModel)] = new_trainer.grade><br>
-Specijalizacija:
-<select size="8" [(ngModel)] = new_trainer.specialization>
-    @for (sport of sports; track sport) {
-        <option [value]="sport">{{ sport }}</option>
-    }
-</select>  
+                @if (trainer == selected_trainer) {
+                    <div class="trainer-edit-form">
+                        <label>Ocena
+                            <input type="number" min="1" max="5" [(ngModel)]="trainer.grade">
+                        </label>
+                        <label>Cena
+                            <input type="number" min="0" [(ngModel)]="trainer.price">
+                        </label>
+                    </div>
+                }
 
-<button (click) = "insert_trainer()">SACUVAJ</button>
+                <div class="card-actions">
+                    @if (trainer == selected_trainer) {
+                        <button type="button" (click)="edit_trainer(trainer)">Potvrdi promene</button>
+                    } @else {
+                        <button type="button" class="secondary-button" (click)="select_trainer(trainer)">Izmeni</button>
+                    }
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        [class.danger-button]="trainer.active"
+                        (click)="toggle_active(trainer)"
+                    >
+                        {{ trainer.active ? 'Deaktiviraj' : 'Aktiviraj' }}
+                    </button>
+                </div>
+            </article>
+        } @empty {
+            <p class="empty-state">Još nema unetih trenera.</p>
+        }
+    </div>
+</section>
 
-<div style = "color: orange">{{trainer_msg}}</div>
+<section class="admin-section trainer-create-section">
+    <div class="form-heading">
+        <span class="eyebrow">Novi trener</span>
+        <h2>Dodavanje trenera</h2>
+        <p>Unesite podatke o treneru i objektu u kom radi.</p>
+    </div>
 
+    <div class="trainer-form-grid">
+        <label>Ime
+            <input type="text" [(ngModel)]="new_trainer.name">
+        </label>
+        <label>PIB objekta
+            <input type="number" [(ngModel)]="new_trainer_facility_pib">
+        </label>
+        <label>Ime sale u objektu
+            <input type="text" [(ngModel)]="new_trainer_court">
+        </label>
+        <label>Cena
+            <input type="number" min="0" [(ngModel)]="new_trainer.price">
+        </label>
+        <label>Ocena
+            <input type="number" min="1" max="5" [(ngModel)]="new_trainer.grade">
+        </label>
+        <label>Specijalizacija
+            <select [(ngModel)]="new_trainer.specialization">
+                @for (sport of sports; track sport) {
+                    <option [value]="sport">{{ sport }}</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" (click)="insert_trainer()">Sačuvaj trenera</button>
+        @if (trainer_msg) {
+            <span>{{ trainer_msg }}</span>
+        }
+    </div>
+</section>

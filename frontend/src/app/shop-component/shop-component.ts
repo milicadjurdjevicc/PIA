@@ -38,7 +38,7 @@ export class ShopComponent implements OnInit {
   new_promotion: Promotion = new Promotion()
   date_from = ""
   date_to = ""
-  edit = false
+  editingItemKey: string | null = null
 
   page = ""
   msg = ""
@@ -53,24 +53,74 @@ export class ShopComponent implements OnInit {
   stService = inject(SportTrainerService)
 
   apply_promotions(){
-    let now = new Date()
-    for (let p of this.promotions){
-      let from = new Date(p.valid_from)
-      let to = new Date(p.valid_to)
-      if (from <= now && to >= now){
-        let promoted_products = this.products.filter(pr => pr.sport.includes(p.sport) && pr.facility === p.facility)
-        for (let pr of promoted_products){
-          if (p.discount_type === "absolute"){
-            pr.discounted_price = Math.max(pr.price -  p.discount, 0)
-          }
-          else{
-            pr.discounted_price -= pr.price * p.discount / 100
-          }
+    const now = new Date()
+
+    for (const product of this.products) {
+      // price ostaje originalna, discounted_price je trenutna efektivna cena.
+      product.discounted_price = product.price
+
+      const applicablePromotions = this.promotions.filter((promotion) => {
+        const from = new Date(promotion.valid_from)
+        const to = new Date(promotion.valid_to)
+
+        return (
+          from <= now &&
+          to >= now &&
+          product.sport.includes(promotion.sport) &&
+          product.facility === promotion.facility
+        )
+      })
+
+      for (const promotion of applicablePromotions) {
+        let promotedPrice = product.price
+
+        if (
+          promotion.discount_type === "fixed" ||
+          promotion.discount_type === "absolute"
+        ) {
+          promotedPrice = product.price - promotion.discount
+        } else if (promotion.discount_type === "percentage") {
+          promotedPrice =
+            product.price * (1 - promotion.discount / 100)
         }
 
+        promotedPrice = Math.max(
+          0,
+          Math.round(promotedPrice * 100) / 100
+        )
+
+        if (promotedPrice < product.discounted_price) {
+          product.discounted_price = promotedPrice
+        }
+      }
+    }
+  }
+
+  private effectiveProductPrice(product: Product) {
+    return (
+      product.discounted_price >= 0 &&
+      product.discounted_price < product.price
+    )
+      ? product.discounted_price
+      : product.price
+  }
+
+  private syncBasketPrices() {
+    for (const order of this.basket) {
+      for (const item of order.items) {
+        const product = this.products.find(
+          candidate =>
+            candidate.name === item.name &&
+            candidate.facility === order.facility
+        )
+
+        if (product) {
+          item.price = this.effectiveProductPrice(product)
+        }
       }
     }
 
+    localStorage.setItem('basket', JSON.stringify(this.basket))
   }
 
 
@@ -94,6 +144,7 @@ export class ShopComponent implements OnInit {
       this.page = "catalog"
       this.apply_promotions()
       this.basket = localStorage.getItem('basket') ? JSON.parse(localStorage.getItem('basket')!) : []
+      this.syncBasketPrices()
 
     }
     else{
@@ -103,6 +154,7 @@ export class ShopComponent implements OnInit {
       this.promotions = this.promotions.filter(p=>this.facilities.map(f=>f.pib).includes(p.facility))
       this.orders = await firstValueFrom(this.catalogService.getOrders())
       this.orders = this.orders.filter(p=>this.facilities.map(f=>f.pib).includes(p.facility))
+      this.sort_orders()
     }
 
   }
@@ -182,6 +234,7 @@ export class ShopComponent implements OnInit {
     };
 
     reader.readAsDataURL(selected_file);
+    this.new_product.picture = this.image_preview || "";
   }
 
   toggle_insert(){
@@ -314,11 +367,12 @@ export class ShopComponent implements OnInit {
     let existing_item = order.items.find(i=>i.name === product.name)
     if (existing_item){
       existing_item.count += q
+      existing_item.price = this.effectiveProductPrice(product)
     }
     else{
       let item = {
         name: product.name,
-        price: product.discounted_price ?? product.price,
+        price: this.effectiveProductPrice(product),
         sport: product.sport,
         picture: product.picture,
         count: q
@@ -332,16 +386,35 @@ export class ShopComponent implements OnInit {
   }
 
   async update_basket(quantity: HTMLInputElement, item: Item, facility: number){
-    let product = this.all_products.find(p=>p.name === item.name && p.facility === facility)
-    let q = parseInt(quantity.value)
-    if (product!.availability  + item.count < q){
+    const q = Number(quantity.value)
+    if (!Number.isInteger(q) || q < 0) {
+      alert("Količina mora biti ceo broj koji nije manji od 0")
+      return
+    }
+
+    const currentProducts = await firstValueFrom(
+      this.catalogService.getProducts()
+    )
+    const product = currentProducts.find(
+      p => p.name === item.name && p.facility === facility
+    )
+
+    if (!product) {
+      alert("Proizvod više nije dostupan")
+      return
+    }
+
+    if (product.availability + item.count < q){
       alert("Nema dovoljno proizvoda na stanju")
       return
     }
-    product!.availability += item.count - q
-    await firstValueFrom(this.catalogService.updateProduct(product!))
+
+    product.availability += item.count - q
+    await firstValueFrom(this.catalogService.updateProduct(product))
     this.all_products = await firstValueFrom(this.catalogService.getProducts())
+    this.products = this.all_products
     this.apply_promotions()
+    this.syncBasketPrices()
     if (q === 0){
       let order = this.basket.find(o=>o.facility === facility)
       order!.items = order!.items.filter(i=>i.name !== item.name)
@@ -353,7 +426,19 @@ export class ShopComponent implements OnInit {
       item.count = q
     }
     localStorage.setItem('basket', JSON.stringify(this.basket))
-    this.edit = false
+    this.editingItemKey = null
+  }
+
+  basketItemKey(facility: number, item: Item) {
+    return `${facility}-${item.name}`
+  }
+
+  editBasketItem(facility: number, item: Item) {
+    this.editingItemKey = this.basketItemKey(facility, item)
+  }
+
+  cancelBasketEdit() {
+    this.editingItemKey = null
   }
 
   async order_items(){
@@ -367,14 +452,13 @@ export class ShopComponent implements OnInit {
   }
 
   basket_price(){
-    this.basket = localStorage.getItem('basket') ? JSON.parse(localStorage.getItem('basket')!) : []
-    let price = 0
-    for (let order of this.basket){
-      for (let item of order.items){
-        price += item.price * item.count
-      }
-    }
-    return price
+    return this.basket.reduce(
+      (total, order) => total + order.items.reduce(
+        (orderTotal, item) => orderTotal + item.price * item.count,
+        0
+      ),
+      0
+    )
   }
 
   async update_order_status(order: Order, status: string){
@@ -388,6 +472,19 @@ export class ShopComponent implements OnInit {
         await firstValueFrom(this.catalogService.updateProduct(product!))
       }
     }
+    this.sort_orders()
+  }
+
+  order_price(order: Order): number {
+    return order.items.reduce((total, item) => total + item.price * item.count, 0)
+  }
+
+  private sort_orders(): void {
+    this.orders.sort((first, second) => {
+      const firstFinished = first.status === "preuzeto" || first.status === "otkazano"
+      const secondFinished = second.status === "preuzeto" || second.status === "otkazano"
+      return Number(firstFinished) - Number(secondFinished)
+    })
   }
 
   filter_by_sport(){

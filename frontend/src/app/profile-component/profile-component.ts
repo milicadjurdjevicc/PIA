@@ -14,7 +14,7 @@ import { ReservationService } from '../services/reservation-service';
 import { CatalogService } from '../services/catalog-service';
 import { Order } from '../models/order';
 import { BaseChartDirective } from 'ng2-charts';
-import { ChartConfiguration, ChartType } from 'chart.js';
+import { ChartConfiguration } from 'chart.js';
 import { Chart, registerables } from 'chart.js';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -60,25 +60,83 @@ export class ProfileComponent implements OnInit {
   orders: Order[] = []
   total_spent = 0
 
-  barChartType: ChartType = 'bar';
+  private readonly chartColors = {
+    teal: '#0f766e',
+    tealLight: 'rgba(20, 184, 166, 0.28)',
+    grid: 'rgba(148, 163, 184, 0.22)',
+    text: '#475569'
+  }
+
+  barChartType: 'bar' = 'bar';
+  barChartOptions: ChartConfiguration<'bar'>['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: { color: this.chartColors.text, usePointStyle: true }
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: this.chartColors.text }
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: this.chartColors.grid },
+        ticks: { color: this.chartColors.text, precision: 0 }
+      }
+    }
+  };
   barChartData: ChartConfiguration<'bar'>['data'] = {
     labels: [],
     datasets: [
       {
         data: [],
-        label: 'Broj rezervacija'
+        label: 'Broj rezervacija',
+        backgroundColor: this.chartColors.teal,
+        hoverBackgroundColor: '#115e59',
+        borderRadius: 7,
+        borderSkipped: false
       }
     ]
   };
-  lineChartData = {
+  lineChartOptions: ChartConfiguration<'line'>['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: { color: this.chartColors.text, usePointStyle: true }
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: this.chartColors.text }
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: this.chartColors.grid },
+        ticks: { color: this.chartColors.text, precision: 0 }
+      }
+    }
+  };
+  lineChartData: ChartConfiguration<'line'>['data'] = {
     labels: [""],
 
     datasets: [
       {
         label: "",
         data: [0],
-        fill: false,
-        tension: 0.3
+        fill: true,
+        tension: 0.35,
+        borderColor: this.chartColors.teal,
+        backgroundColor: this.chartColors.tealLight,
+        pointBackgroundColor: this.chartColors.teal,
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
       }
     ]
   };
@@ -92,6 +150,7 @@ export class ProfileComponent implements OnInit {
 
     this.user = await firstValueFrom(this.userService.get_user_by_username(this.user.username))
     this.selected_sports = this.user!.favorite_sports
+    this.new_image = this.user!.image
 
     this.owned_objects = await firstValueFrom(this.facilityService.getForEmployee(this.user!.username))
 
@@ -163,6 +222,7 @@ export class ProfileComponent implements OnInit {
     }
 
     this.msg = await firstValueFrom(this.facilityService.insert(this.new_object, this.user!))
+    this.new_object = new Facility()
     this.ngOnInit()
 
   }
@@ -199,13 +259,13 @@ export class ProfileComponent implements OnInit {
 
   toggle_image_change(){
     this.image_change = !this.image_change
-    this.new_image = ""
+    this.new_image = this.user!.image
     this.avatar = false
   }
 
   cancel_avatar(){
     this.avatar = false
-    this.new_image = ""
+    this.new_image = this.user!.image
   }
 
   generate_avatar() {
@@ -389,7 +449,11 @@ export class ProfileComponent implements OnInit {
       datasets: [
         {
           data: Object.values(counts),
-          label: 'Broj rezervacija'
+          label: 'Broj rezervacija',
+          backgroundColor: this.chartColors.teal,
+          hoverBackgroundColor: '#115e59',
+          borderRadius: 7,
+          borderSkipped: false
         }
       ]
     };
@@ -426,8 +490,15 @@ export class ProfileComponent implements OnInit {
         {
           label: 'Broj rezervacija',
           data: monthlyCounts,
-          fill: false,
-          tension: 0.3
+          fill: true,
+          tension: 0.35,
+          borderColor: this.chartColors.teal,
+          backgroundColor: this.chartColors.tealLight,
+          pointBackgroundColor: this.chartColors.teal,
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6
         }
       ]
     };
@@ -466,16 +537,42 @@ export class ProfileComponent implements OnInit {
 
     const pdf = new jsPDF();
 
-    pdf.setFontSize(18);
-    pdf.text("Izveštaj o popunjenosti terena za mesec " + monthName, 105, 20, { align: "center" });
+    pdf.setFillColor(15, 118, 110);
+    pdf.rect(0, 0, 210, 30, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(17);
+    pdf.text("Izvestaj o popunjenosti terena", 105, 14, { align: "center" });
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    pdf.text("Mesec: " + monthName, 105, 22, { align: "center" });
 
-    autoTable(pdf, { startY: 35, head: [ ["Teren", "Rezervisano sati", "Popunjenost"]],
+    autoTable(pdf, {
+      startY: 38,
+      head: [["Teren", "Rezervisano sati", "Popunjenost"]],
       body: Object.entries(occupancy).map(
         ([court, data]) => {
           const percentage = (data.reserved / data.total) * 100;
           return [ court, data.reserved, percentage.toFixed(2) + "%" ];
         }
-      )
+      ),
+      theme: 'grid',
+      styles: {
+        font: 'helvetica',
+        fontSize: 10,
+        textColor: [51, 65, 85],
+        lineColor: [219, 228, 238],
+        lineWidth: 0.2,
+        cellPadding: 4
+      },
+      headStyles: {
+        fillColor: [15, 118, 110],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold'
+      },
+      alternateRowStyles: {
+        fillColor: [240, 253, 250]
+      }
     });
 
     pdf.save("popunjenost-terena.pdf");

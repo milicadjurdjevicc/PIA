@@ -4,336 +4,124 @@
 
 .calendar-shell {
   width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 18px 18px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  background: #fbfdff;
-  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
-}
-
-.calendar-header {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.nav-button {
-  border: 1px solid #d0d7de;
-  background: #fff;
-  color: #334155;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-}
-
-.nav-button:hover {
-  transform: translateY(-1px);
-  border-color: #b6c2d2;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
-}
-
-.range-label {
-  min-width: 0;
-  width: 100%;
-  justify-self: center;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #0f172a;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-align: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  line-height: 1.25;
-}
-
-.range-icon {
-  font-size: 18px;
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: 72px repeat(7, minmax(120px, 1fr));
-  grid-auto-rows: 40px;
-  gap: 3px;
-  padding: 6px;
-  border-radius: 14px;
-  background: #edf2f7;
-  overflow-x: auto;
-}
-
-.calendar-grid--header {
-  grid-auto-rows: minmax(64px, auto);
-  margin-bottom: 2px;
-}
-
-.calendar-grid--body {
-  padding-top: 0;
-}
-
-.corner-cell,
-.day-header,
-.time-label,
-.slot {
-  background: #fff;
-  height: 100%;
-}
-
-.corner-cell {
-  border-radius: 10px 0 0 0;
-}
-
-.day-header {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 4px 10px;
-  min-height: 64px;
-  font-weight: 700;
-  color: #334155;
-}
-
-.day-name {
-  font-size: 14px;
-  line-height: 1;
-}
-
-.day-date {
-  font-size: 12px;
-  color: #64748b;
-  line-height: 1;
-}
-
-.time-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
-  user-select: none;
-}
-
-.slot {
-  border: 0;
-  padding: 0;
-  min-height: 40px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+  padding: clamp(14px, 2vw, 20px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .resource-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 10px 0 14px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .resource-arrow {
-  width: 38px;
-  height: 38px;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
   background: #fff;
-  color: #0f172a;
+  color: var(--color-primary);
   font-size: 22px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  box-shadow: none;
 }
 
 .resource-arrow:hover {
-  transform: translateY(-1px);
-  border-color: #94a3b8;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  border-color: #5eead4;
+  background: #f0fdfa;
+  color: var(--color-primary-dark);
 }
 
 .resource-card {
-  flex: 1 1 260px;
-  min-width: 220px;
+  min-width: 0;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
-  text-align: center;
+  gap: 8px 12px;
   flex-wrap: wrap;
+  padding: 11px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .resource-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #64748b;
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .resource-name {
-  font-size: 15px;
-  font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 800;
 }
 
 .resource-note {
+  color: var(--color-text-muted);
   font-size: 12px;
-  color: #64748b;
-}
-
-.slot:hover:not(:disabled) {
-  transform: scale(0.985);
-  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
-}
-
-.slot:disabled {
-  cursor: not-allowed;
-}
-
-.slot--free {
-  background: #e0f3e0;
-  box-shadow: inset 0 0 0 1px rgba(109, 179, 90, 0.08);
-}
-
-.slot--busy {
-  background: #ffd7d7;
-  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.08);
-}
-
-.slot--selected {
-  background: #8cb8ff;
-  box-shadow: inset 0 0 0 1px #3b82f6;
-}
-
-.slot--dragging {
-  opacity: 0.55;
-}
-
-.slot--drop-target {
-  outline: 2px dashed #0f766e;
-  outline-offset: -2px;
-}
-
-.legend {
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-  color: #475569;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.legend-box {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  display: inline-block;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-}
-
-.legend-box--free {
-  background: #e0f3e0;
-}
-
-.legend-box--busy {
-  background: #ffd7d7;
-}
-
-.legend-box--selected {
-  background: #8cb8ff;
-}
-
-.hint {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 12px;
-  color: #64748b;
-}
-
-.slot:hover:not(:disabled) {
-  transform: none;
-  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
 .reservation-form {
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px solid #dbe4ee;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  max-width: none;
+  margin: 18px 0 0;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, #f8fafc, #f0fdfa);
+}
+
+.reservation-form__header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .reservation-form__header h3 {
   margin: 0;
-  font-size: 18px;
-  color: #0f172a;
 }
 
 .reservation-form__header p {
-  margin: 6px 0 0;
+  margin: 5px 0 0;
+  color: var(--color-text-muted);
   font-size: 12px;
-  color: #64748b;
 }
 
 .reservation-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .field {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.field label {
+  gap: 5px;
+  color: #334155;
   font-size: 12px;
   font-weight: 700;
-  color: #334155;
 }
 
 .field input,
 .field select {
   width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 14px;
-  background: #fff;
-  color: #0f172a;
+  max-width: none;
+  margin: 0;
 }
 
 .field input[readonly] {
-  background: #f8fafc;
+  background: #f1f5f9;
   color: #475569;
 }
 
@@ -342,53 +130,92 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-top: 14px;
-}
-
-.submit-button {
-  border: 0;
-  border-radius: 10px;
-  background: #0f766e;
-  color: #fff;
-  padding: 10px 16px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-}
-
-.submit-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 18px rgba(15, 118, 110, 0.2);
-}
-
-.submit-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
+  margin-top: 16px;
 }
 
 .form-status {
+  color: var(--color-text-muted);
   font-size: 12px;
-  color: #475569;
+  font-weight: 600;
 }
 
-@media (max-width: 900px) {
-  .calendar-header {
-    grid-template-columns: 1fr;
-    justify-items: stretch;
-  }
+:host ::ng-deep .fc {
+  --fc-border-color: var(--color-border);
+  --fc-page-bg-color: #fff;
+  --fc-neutral-bg-color: var(--color-surface-muted);
+  --fc-today-bg-color: rgba(20, 184, 166, 0.08);
+  --fc-now-indicator-color: var(--color-danger);
+  --fc-button-bg-color: var(--color-primary);
+  --fc-button-border-color: var(--color-primary);
+  --fc-button-hover-bg-color: var(--color-primary-dark);
+  --fc-button-hover-border-color: var(--color-primary-dark);
+  --fc-button-active-bg-color: var(--color-primary-dark);
+  --fc-button-active-border-color: var(--color-primary-dark);
+}
 
-  .range-label {
-    justify-self: center;
-    order: -1;
-    font-size: 15px;
-  }
+:host ::ng-deep .fc .fc-toolbar {
+  gap: 12px;
+  margin-bottom: 14px;
+}
 
-  .nav-button {
-    width: 100%;
-  }
+:host ::ng-deep .fc .fc-toolbar-title {
+  color: var(--color-text);
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 800;
+}
 
+:host ::ng-deep .fc .fc-button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: none;
+  text-transform: capitalize;
+}
+
+:host ::ng-deep .fc .fc-col-header-cell {
+  background: var(--color-surface-muted);
+}
+
+:host ::ng-deep .fc .fc-col-header-cell-cushion,
+:host ::ng-deep .fc .fc-timegrid-slot-label-cushion {
+  padding: 7px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+:host ::ng-deep .fc .fc-timegrid-slot {
+  height: 38px;
+}
+
+:host ::ng-deep .fc .fc-event {
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primary);
+  box-shadow: 0 3px 8px rgba(15, 118, 110, 0.18);
+}
+
+:host ::ng-deep .fc .fc-event-title,
+:host ::ng-deep .fc .fc-event-time {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
   .reservation-form__grid {
     grid-template-columns: 1fr;
+  }
+
+  :host ::ng-deep .fc .fc-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  :host ::ng-deep .fc .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
   }
 }

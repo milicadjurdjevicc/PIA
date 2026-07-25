@@ -1,10 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { User } from '../models/user';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-header-component',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header-component.html',
   styleUrl: './header-component.css',
 })

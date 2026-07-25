@@ -1,76 +1,87 @@
 
-Objekat: {{object!.name}} <br>
-
-
-PIB: {{object!.pib}} <br>
-Maticni broj: {{object!.mb}} <br>
-Adresa: {{object!.address}} <br>
-Grad: {{object!.city}} <br>
-
-Sportovi: {{object!.sports.join(', ')}}<br>
-@if (user && user.type == "employee"){
-    Dozvoljen broj nepojavljivanja : <input type="number" [(ngModel)]="object!.allowed_penalties"> <br>
-    Radno vreme od: <input type="number" [(ngModel)]="object!.working_hours[0]"> do: <input type="number" [(ngModel)]="object!.working_hours[1]"> <br>
-    Cena po satu: <input type="number" [(ngModel)]="object!.price"> <br>
-    <button (click) = save()>SACUVAJ PROMENE</button>
-}
-@else{
-    Dozvoljen broj nepojavljivanja : {{object!.allowed_penalties}} <br>
-    Radno vreme od: {{object!.working_hours[0]}} do: {{object!.working_hours[1]}} <br>
-    Cena po satu: {{object!.price}} <br>
-    Svidjanja: {{likes}} nesvidjanja: {{dislikes}}
-    @if (user && user.type == "athlete"){
-        <div id="map"></div>
-        <hr>
-    }
-}
-
-<hr>
-Elementi: <br>
-
-@for (r of resources; track r.id){
-    {{r.name}} - {{r.type}} <br>
-    Kapacitet: {{r.capacity}} <br>
-    {{r.description}} <br>
-    <hr>
-}
-
-<hr>
-
-@if (user && user.type == "employee"){
-<button (click) = toggle_adding()>Dodajte novi element</button> <br>
-    @if (adding){
-        Dodavanje novog elementa: <br>
-        Ime: <input type="text" [(ngModel)]='new_resource.name'><br> 
-        Tip: <select name="tip" [(ngModel)]='new_resource.type'>
-            <option value="teren">Teren</option>
-            <option value="hala">Hala</option>
-            <option value="dvorana">Dvorana</option>
-        </select> <br>
-        Kapacitet: <input type="number" [(ngModel)]="new_resource.capacity"><br>
-        Opis: <textarea [(ngModel)]="new_resource.description"></textarea><br>
-        Sportovi:
-        <select multiple size="8">
-            @for (sport of sports; track $index) {
-                <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
-            }
-        </select>
-        <button (click) = "toggle_adding()">Otkazi</button>
-        <button (click) = "save_resource()">Sacuvaj</button> <br>
-        {{msg}}
-    }
-}
-
 @if (user && user.type == "athlete"){
-    @if (can_like){
-        <button (click) = "like()">Svidjanje</button> | <button (click) = "like(false)">Nesvidjanje</button> <br>
-    }
-    @if(is_banned){
-        <p>Vama je zabranjena rezervacija  u ovom objektu.</p>
+    <nav class="object-tabs">
+        <a (click)="change_page('object')" [class.active]="page === 'object'">Informacije</a>
+        <a (click)="change_page('reservation')" [class.active]="page === 'reservation'">Rezervacija</a>
+    </nav>
+}
+
+<header class="object-heading">
+    <span class="eyebrow">Sportski objekat</span>
+    <h1>{{ object!.name }}</h1>
+    <p>{{ object!.address }} · {{ object!.city }}</p>
+</header>
+
+@if (page == "object" || !user || user.type !== "athlete"){
+    <section class="object-details">
+        <h2>Podaci o objektu</h2>
+        <div class="details-grid">
+            <div class="detail-item">
+                <span>PIB</span>
+                <strong>{{ object!.pib }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Matični broj</span>
+                <strong>{{ object!.mb }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Adresa</span>
+                <strong>{{ object!.address }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Grad</span>
+                <strong>{{ object!.city }}</strong>
+            </div>
+            <div class="detail-item detail-item--wide">
+                <span>Sportovi</span>
+                <strong>{{ object!.sports.join(', ') }}</strong>
+            </div>
+        </div>
+
+    @if (user && user.type == "employee"){
+        <div class="object-edit-form">
+            <div class="form-row">
+                <label for="allowedPenalties">Dozvoljen broj nepojavljivanja</label>
+                <input id="allowedPenalties" type="number" [(ngModel)]="object!.allowed_penalties">
+            </div>
+            <div class="form-row">
+                <span class="form-label">Radno vreme</span>
+                <div class="hours-inputs">
+                    <label>Od <input type="number" [(ngModel)]="object!.working_hours[0]"></label>
+                    <label>Do <input type="number" [(ngModel)]="object!.working_hours[1]"></label>
+                </div>
+            </div>
+            <div class="form-row">
+                <label for="hourlyPrice">Cena po satu</label>
+                <input id="hourlyPrice" type="number" [(ngModel)]="object!.price">
+            </div>
+            <div class="form-actions">
+                <button type="button" (click)="save()">Sačuvaj promene</button>
+            </div>
+        </div>
     }
     @else{
-        PRIKAZ TERMINA:
-        <app-athlete-calendat-component></app-athlete-calendat-component>
+        <div class="summary-grid">
+            <div><span>Dozvoljena nepojavljivanja</span><strong>{{ object!.allowed_penalties }}</strong></div>
+            <div><span>Radno vreme</span><strong>{{ object!.working_hours[0] }}–{{ object!.working_hours[1] }}h</strong></div>
+            <div><span>Cena po satu</span><strong>{{ object!.price }}</strong></div>
+            <div><span>Ocene</span><strong>{{ likes }} sviđanja · {{ dislikes }} nesviđanja</strong></div>
+        </div>
+        @if (user && user.type == "athlete"){
+            <div id="map"></div>
+        }
+    }
+    </section>
+}
+
+
+@if (user && user.type == "athlete" && page === "object"){
+    @if (can_like){
+        <div class="rating-actions">
+            <span>Kako vam se dopada objekat?</span>
+            <button type="button" (click)="like()">Sviđa mi se</button>
+            <button type="button" class="secondary-button" (click)="like(false)">Ne sviđa mi se</button>
+        </div>
     }
     
     <hr>
@@ -80,16 +91,136 @@ Elementi: <br>
             <button type="submit" (click) = "comment()">Postavi</button>
         </form>
     }
-    KOMENTARI:
-    @for (comment of object!.comments; track $index) {
-        <p [class.my-comment]="comment.username === user.username">{{comment.username}}: {{comment.text}}</p>
-    }
+    <section class="comments-section">
+        <h2>Komentari</h2>
+        <div class="comments-list">
+            @for (comment of object!.comments; track $index) {
+                <article class="comment" [class.my-comment]="comment.username === user.username">
+                    <strong>{{ comment.username }}</strong>
+                    <p>{{ comment.text }}</p>
+                </article>
+            } @empty {
+                <p class="empty-state">Još nema komentara.</p>
+            }
+        </div>
+    </section>
     <hr>
-    GALERIJA:
-    @for (image of object!.gallery; track image) {
-        <img [src]="image" width="200"> <br>
+}
+
+@if (page == "object" || !user || user.type !== "athlete"){
+
+    <section class="resources-section">
+        <h2>Elementi</h2>
+        <div class="resource-grid">
+            @for (r of resources; track r.id) {
+                <article class="resource-card">
+                    <span class="resource-type">{{ r.type }}</span>
+                    <h3>{{ r.name }}</h3>
+                    <p class="resource-capacity">Kapacitet: {{ r.capacity }}</p>
+                    <p class="resource-description">{{ r.description }}</p>
+                    <div class="resource-sports">
+                        <span class="resource-sports-label">Sportovi</span>
+                        <div class="sport-chips">
+                            @for (sport of r.sports; track sport) {
+                                <span class="sport-chip">{{ sport }}</span>
+                            } @empty {
+                                <span class="no-sports">Nema unetih sportova</span>
+                            }
+                        </div>
+                    </div>
+                </article>
+            } @empty {
+                <p class="empty-state">Objekat trenutno nema unete elemente.</p>
+            }
+        </div>
+    </section>
+        
+    <section class="gallery-section">
+    <h2>Galerija</h2>
+        @for (resourse of object!.resources; track $index) {
+            <h3>{{ resourse.name }}</h3>
+            <div class="gallery-grid">
+                @for (image of resourse.gallery; track $index) {
+                    <img [src]="image" [alt]="resourse.name">
+                }
+            </div>
+    }
+    </section>
+}
+
+@if (user && user.type == "athlete" && page === "reservation"){
+    @if(is_banned){
+        <p>Vama je zabranjena rezervacija  u ovom objektu.</p>
+    }
+    @else{
+        <app-athlete-calendat-component></app-athlete-calendat-component>
     }
 }
 
-
-
+@if (user && user.type == "employee"){
+    <section class="resource-management">
+        @if (!adding) {
+            <button type="button" (click)="toggle_adding()">Dodajte novi element</button>
+        } @else {
+            <div class="resource-form">
+                <div class="resource-form-heading">
+                    <span class="eyebrow">Novi element</span>
+                    <h2>Dodavanje novog elementa</h2>
+                    <p>Unesite podatke o prostoru i sportovima za koje je namenjen.</p>
+                </div>
+                <div class="form-row">
+                    <label for="resourceName">Ime</label>
+                    <input id="resourceName" type="text" [(ngModel)]="new_resource.name">
+                </div>
+                <div class="form-row">
+                    <label for="resourceType">Tip</label>
+                    <select id="resourceType" name="tip" [(ngModel)]="new_resource.type">
+                        <option value="teren">Teren</option>
+                        <option value="hala">Hala</option>
+                        <option value="dvorana">Dvorana</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="resourceCapacity">Kapacitet</label>
+                    <input id="resourceCapacity" type="number" [(ngModel)]="new_resource.capacity">
+                </div>
+                <div class="form-row">
+                    <label for="resourceDescription">Opis</label>
+                    <textarea id="resourceDescription" [(ngModel)]="new_resource.description"></textarea>
+                </div>
+                <div class="form-row">
+                    <label for="resourceSports">Sportovi</label>
+                    <select id="resourceSports" multiple size="8">
+                        @for (sport of sports; track $index) {
+                            <option [value]="sport" (click)="select_sport(sport)">{{ sport }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="selected-resource-sports">
+                    <span>Odabrani sportovi</span>
+                    @if (selected_sports.length) {
+                        <em>{{ selected_sports.join(', ') }}</em>
+                    } @else {
+                        <em>Nijedan sport nije odabran.</em>
+                    }
+                </div>
+                <div class="form-row">
+                    <label for="resourceImages">Slike</label>
+                    <input id="resourceImages" type="file" accept="image/*" multiple (change)="image_selected($event)">
+                </div>
+                @if (image_preview.length > 0) {
+                    <div class="image-preview">
+                        @for (image of image_preview; track $index) {
+                            <img [src]="image" alt="Pregled slike">
+                        }
+                    </div>
+                }
+                <div class="form-actions">
+                    <button type="button" class="secondary-button" (click)="toggle_adding()">Otkaži</button>
+                    <button type="button" (click)="save_resource()">Sačuvaj</button>
+                    <span>{{ msg }}</span>
+                </div>
+            </div>
+        }
+    </section>
+}
