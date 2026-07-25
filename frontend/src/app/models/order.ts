@@ -6,4 +6,5 @@ export class Order{
     items: Item[] = []
     facility = 0 //pib
     facility_name = ""
+    date = new Date()
 }

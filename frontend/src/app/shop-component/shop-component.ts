@@ -444,6 +444,7 @@ export class ShopComponent implements OnInit {
   async order_items(){
     for (let order of this.basket){
       order.status = "poruceno"
+      order.date = new Date()
       await firstValueFrom(this.catalogService.insertOrder(order))
     }
     this.basket = []
@@ -481,8 +482,8 @@ export class ShopComponent implements OnInit {
 
   private sort_orders(): void {
     this.orders.sort((first, second) => {
-      const firstFinished = first.status === "preuzeto" || first.status === "otkazano"
-      const secondFinished = second.status === "preuzeto" || second.status === "otkazano"
+      const firstFinished = first.status === "isporuceno" || first.status === "otkazano"
+      const secondFinished = second.status === "isporuceno" || second.status === "otkazano"
       return Number(firstFinished) - Number(secondFinished)
     })
   }

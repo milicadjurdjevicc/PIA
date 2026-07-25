@@ -32,7 +32,7 @@ export class catalogController{
     async getPromotions(req: express.Request, res: express.Response){
 
         try{
-            await ProductModel.deleteMany({valid_to: {$lt: new Date()}})
+            await PromotionModel.deleteMany({valid_to: {$lt: new Date()}})
             let promotions = await PromotionModel.find()
             res.json(promotions)
         }

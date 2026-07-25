@@ -163,7 +163,7 @@
                     <td>{{item.price}}</td>
                     <td>{{item.count * item.price}}</td>
                     <td>{{order.status}}</td>
-                    @if (order.status != "isporuceno" && order.status != "otkazana"){
+                    @if (order.status != "isporuceno" && order.status != "otkazano"){
                         <td><button (click)="cancel_order(order)">Otkaži</button></td>
                     }
                     @else{
@@ -289,6 +289,7 @@
             <option value=10>Novembar</option>
             <option value=11>Decembar</option>
         </select>
-        <button (click)="generate_pdf(month.selectedIndex)">Generisi PDF</button>
+        <button (click)="generate_resource(month.selectedIndex)">Generisi PDF o popunjenosti terena</button>
+        <button (click)="generate_traffic(month.selectedIndex)">Generisi PDF o prometu</button>
     }
 }

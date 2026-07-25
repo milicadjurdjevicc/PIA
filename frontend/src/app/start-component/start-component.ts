@@ -68,6 +68,7 @@ export class StartComponent implements OnInit{
     this.user = JSON.parse(localStorage.getItem("user") || "null")
 
     this.promotions = await firstValueFrom(this.catalogService.getPromotions())
+    this.promotions = this.promotions.filter(p=> new Date(p.valid_from) <= new Date() && new Date(p.valid_to) >= new Date())
     this.promotions = this.promotions.slice(0, 3)
   }
 
@@ -165,7 +166,7 @@ export class StartComponent implements OnInit{
     const workingStart = facility.working_hours[0]
     const workingEnd = facility.working_hours[1]
 
-    for (let hour = workingStart; hour <= workingEnd; hour++) {
+    for (let hour = workingStart; hour < workingEnd; hour++) {
       const slotTaken = reservations.some((reservation) => this.slotOccupiesHour(reservation, todayKey, hour))
       if (!slotTaken) {
         return true

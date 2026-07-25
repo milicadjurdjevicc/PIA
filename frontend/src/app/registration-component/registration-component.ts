@@ -165,7 +165,7 @@ export class RegistrationComponent implements OnInit{
 
       //ako postoji, proveri da li ima oba radnika, i ako ima ne moze da se registuje novi
       if (facility){
-        if (facility.address != this.object.address || facility.location != this.object.location || facility.mb != this.object.mb || facility.city != this.object.city){
+        if (facility.address != this.object.address || facility.mb !== this.object.mb || facility.city !== this.object.city || facility.name !== this.object.name){
           this.msg = "Uneti podaci nisu dobri za objekat koji vec postoji sa zadatim PIB-om"
           return
         }

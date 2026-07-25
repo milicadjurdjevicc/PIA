@@ -33,7 +33,7 @@ export class ObjectComponent implements OnInit, AfterViewInit, OnDestroy {
   is_banned = false
 
   can_comment = false
-  can_like = true
+  can_like = false
   new_comment = ""
   comments: Comment[] = []
   private map: L.Map | null = null
@@ -73,14 +73,15 @@ export class ObjectComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (!this.user || this.user.type !== "athlete" ||!this.object) {
       this.can_comment = false
+      this.can_like = false
       return
     }
     let reservations = await firstValueFrom(this.reservationService.getForUser(this.user.username))
-    reservations = reservations.filter(r=> r.facility.pib === this.object!.pib)
+    reservations = reservations.filter(r=> r.facility.pib === this.object!.pib && r.status === "potvrdjena")
     let numOfReservations = reservations.length
-    if (numOfReservations > 0) this.can_like = true
     let numOfComments = this.object!.comments.filter(c=>c.username === this.user!.username).length
     if (numOfReservations > numOfComments) this.can_comment = true
+    if (numOfReservations >0) this.can_like = true
     
     this.comments = this.object!.comments.sort((a,b)=>new Date(b.date).getTime() - new Date(a.date).getTime())
     this.comments = this.comments.slice(0, 5)
@@ -232,15 +233,18 @@ export class ObjectComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    let selected_file = input.files[0];
+    const selected_files = Array.from(input.files);
 
-    const reader = new FileReader();
+    for (const file of selected_files) {
+      const reader = new FileReader();
 
-    reader.onload = () => {
-      this.image_preview.push(reader.result as string);
-    };
+      reader.onload = () => {
+        this.image_preview.push(reader.result as string);
+      };
 
-    reader.readAsDataURL(selected_file);
+      reader.readAsDataURL(file);
+    }
+
     this.new_resource.gallery = this.image_preview;
   }
 

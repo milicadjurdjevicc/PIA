@@ -62,6 +62,7 @@ export class facilityController{
             if (facility.pib >= 10**9 || facility.pib < 10**8){
                 msg = "PIB mora biti devetocifreni broj koji ne pocinje sa 0"
                 res.json(msg)
+                return
             }
 
             if (facility.working_hours[0] < 0 || facility.working_hours[0] > 24 ||
@@ -90,13 +91,19 @@ export class facilityController{
 
             let f = await FacilitytModel.findOne({pib:facility.pib})
             if (f){
-                res.json("Objekat sa ovim Maticnim brojem vec postoji")
+                res.json("Objekat sa ovim PIB-om brojem vec postoji")
                 return
             }
 
             f = await FacilitytModel.findOne({mb:facility.mb})
             if (f){
                 res.json("Objekat sa ovim Maticnim brojem vec postoji")
+                return
+            }
+
+            f = await FacilitytModel.findOne({name:facility.name})
+            if (f){
+                res.json("Objekat sa ovim imenom vec postoji")
                 return
             }
 
@@ -107,12 +114,12 @@ export class facilityController{
 
             let resource = {
                 open: true,
-                type: "court",
+                type: "teren",
                 hour_price: 1000,
                 description: "otvoreni teren sa kapacitetom za 4 osobe",
                 capacity: 4,
                 id: 1,
-                name: "teren_1",
+                name: "teren 1",
                 facility: facility.pib,
                 sports: ["kosarka", "fudbal", "odbojka"],
                 gallery: []
@@ -125,6 +132,8 @@ export class facilityController{
             
             await ResourcetModel.insertOne(resource)
             await FacilitytModel.insertOne(facility)
+
+            res.json("Uspesno ubacivanje")
 
 
         } catch (err) {
@@ -178,7 +187,7 @@ export class facilityController{
 
             //prvo proveri da li postoji za objekat isto ime resursa
 
-            let r = await ResourcetModel.findOne({pib: req.body.pib, name: req.body.name})
+            let r = await ResourcetModel.findOne({facility: req.body.facility, name: req.body.name})
             if (r){
                 res.json("Vec postoji element sa ovim imenom u ovom objektu")
                 return

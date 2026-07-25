@@ -165,6 +165,7 @@ export class ProfileComponent implements OnInit {
     this.orders = this.orders.filter(o=>o.user === this.user!.username)
     this.total_spent = 0
     for (let order of this.orders){
+      if (order.status !== "isporuceno") continue
       for (let item of order.items){
         this.total_spent += item.price * item.count
       }
@@ -371,7 +372,7 @@ export class ProfileComponent implements OnInit {
   }
 
   async cancel_reservation(reservation: Reservation) {
-    reservation.status = "otkazana"
+    reservation.status = "otkazano"
     await firstValueFrom(this.reservationService.updateReservation(reservation))
   }
 
@@ -380,7 +381,7 @@ export class ProfileComponent implements OnInit {
     let reservationDate = new Date(reservation.date);
     let diffInMs = reservationDate.getTime() - now.getTime();
     let diffInHours = diffInMs / (1000 * 60 * 60);
-    return diffInHours >= 12 && reservation.status !== "otkazana";
+    return diffInHours >= 12 && reservation.status !== "otkazano";
   }
 
   sort(index: number) {
@@ -436,7 +437,9 @@ export class ProfileComponent implements OnInit {
   createChart() {
     const counts: { [sport: string]: number } = {};
 
-    for (const reservation of this.reservations) {
+    let reservations = this.reservations.filter(r => r.status === "potvrdjeno");
+
+    for (const reservation of reservations) {
       if (counts[reservation.sport]) {
         counts[reservation.sport]++;
       } else {
@@ -504,35 +507,65 @@ export class ProfileComponent implements OnInit {
     };
   }
 
-  async generate_pdf(month: number) {
+  async generate_resource(month: number) {
 
     this.reservations = await firstValueFrom(this.reservationService.getForEmployee(this.user!.username))
 
-    let daysInMonth = 0;
-    let monthName = "";
-    let months = ["Januar", "Februar", "Mart", "April", "Maj", "Jun", "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar"];
-    monthName = months[month];
-    if (month === 0 || month === 2 || month === 4 || month === 6 || month === 7 || month === 9 || month === 11) {
-      daysInMonth = 31;
-    } else if (month === 3 || month === 5 || month === 8 || month === 10) {
-      daysInMonth = 30;
-    } else if (month === 1) {
-      daysInMonth = 28;
+    const year = new Date().getFullYear()
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+    const months = ["Januar", "Februar", "Mart", "April", "Maj", "Jun", "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar"]
+    const monthName = months[month]
+
+    const resourcesByFacility = await Promise.all(
+      this.owned_objects.map(async facility => ({
+        facility,
+        resources: await firstValueFrom(this.facilityService.getResources(facility.pib))
+      }))
+    )
+
+    const occupancy = new Map<string, {
+      facility: string,
+      resource: string,
+      reserved: number,
+      total: number
+    }>()
+
+    for (const entry of resourcesByFacility) {
+      const workingHoursPerDay = Math.max(
+        0,
+        entry.facility.working_hours[1] - entry.facility.working_hours[0]
+      )
+
+      for (const resource of entry.resources) {
+        const key = `${entry.facility.pib}|${resource.name}`
+        occupancy.set(key, {
+          facility: entry.facility.name,
+          resource: resource.name,
+          reserved: 0,
+          total: daysInMonth * workingHoursPerDay
+        })
+      }
     }
 
-    let occupancy: { [court: string]: {reserved: number, total: number} } = {};
+    for (const reservation of this.reservations) {
+      const reservationDate = new Date(reservation.date)
 
-    for (let r of this.reservations) {
-
-      let reservationDate = new Date(r.date);
-      if (reservationDate.getMonth() !== month) {
-        continue;
+      if (
+        isNaN(reservationDate.getTime()) ||
+        reservationDate.getMonth() !== month ||
+        reservationDate.getFullYear() !== year ||
+        reservation.status === "otkazano" ||
+        reservation.status === "odbijena"
+      ) {
+        continue
       }
 
-      if (!occupancy[r.court]) {
-        occupancy[r.court] = {reserved: 0, total: daysInMonth * (r.facility.working_hours[1] - r.facility.working_hours[0])};
+      const key = `${reservation.facility.pib}|${reservation.court}`
+      const resourceOccupancy = occupancy.get(key)
+
+      if (resourceOccupancy) {
+        resourceOccupancy.reserved += Number(reservation.duration) || 0
       }
-      occupancy[r.court].reserved += r.duration;
     }
 
     const pdf = new jsPDF();
@@ -545,17 +578,29 @@ export class ProfileComponent implements OnInit {
     pdf.text("Izvestaj o popunjenosti terena", 105, 14, { align: "center" });
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(10);
-    pdf.text("Mesec: " + monthName, 105, 22, { align: "center" });
+    pdf.text(`Mesec: ${monthName} ${year}.`, 105, 22, { align: "center" });
 
     autoTable(pdf, {
       startY: 38,
-      head: [["Teren", "Rezervisano sati", "Popunjenost"]],
-      body: Object.entries(occupancy).map(
-        ([court, data]) => {
-          const percentage = (data.reserved / data.total) * 100;
-          return [ court, data.reserved, percentage.toFixed(2) + "%" ];
-        }
-      ),
+      head: [["Objekat", "Element", "Rezervisano sati", "Dostupno sati", "Popunjenost"]],
+      body: Array.from(occupancy.values())
+        .sort((first, second) =>
+          first.facility.localeCompare(second.facility) ||
+          first.resource.localeCompare(second.resource)
+        )
+        .map(data => {
+          const percentage = data.total > 0
+            ? Math.min(100, (data.reserved / data.total) * 100)
+            : 0
+
+          return [
+            data.facility,
+            data.resource,
+            data.reserved,
+            data.total,
+            percentage.toFixed(2) + "%"
+          ]
+        }),
       theme: 'grid',
       styles: {
         font: 'helvetica',
@@ -575,7 +620,117 @@ export class ProfileComponent implements OnInit {
       }
     });
 
-    pdf.save("popunjenost-terena.pdf");
+    pdf.save(`popunjenost-terena-${month + 1}-${year}.pdf`);
+
+  }
+
+  async generate_traffic(month: number) {
+
+    let orders = await firstValueFrom(this.catalogService.getOrders())
+    const year = new Date().getFullYear()
+    const months = ["Januar", "Februar", "Mart", "April", "Maj", "Jun", "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar"]
+    const monthName = months[month]
+
+    orders = orders.filter(order => {
+      const orderDate = new Date(order.date)
+
+      return (
+        this.owned_objects.some(facility => facility.pib === order.facility) &&
+        order.status === "isporuceno" &&
+        !isNaN(orderDate.getTime()) &&
+        orderDate.getMonth() === month &&
+        orderDate.getFullYear() === year
+      )
+    })
+
+    const trafficByProduct = new Map<string, {
+      facility: string,
+      product: string,
+      quantity: number,
+      revenue: number
+    }>()
+
+    for (const order of orders) {
+      for (const item of order.items) {
+        const key = `${order.facility}|${item.name}`
+        const current = trafficByProduct.get(key) ?? {
+          facility: order.facility_name,
+          product: item.name,
+          quantity: 0,
+          revenue: 0
+        }
+
+        current.quantity += item.count
+        current.revenue += item.price * item.count
+        trafficByProduct.set(key, current)
+      }
+    }
+
+    const totalRevenue = Array.from(trafficByProduct.values())
+      .reduce((total, item) => total + item.revenue, 0)
+
+    const pdf = new jsPDF()
+
+    pdf.setFillColor(15, 118, 110)
+    pdf.rect(0, 0, 210, 30, "F")
+    pdf.setTextColor(255, 255, 255)
+    pdf.setFont("helvetica", "bold")
+    pdf.setFontSize(17)
+    pdf.text("Izvestaj o prometu opreme", 105, 14, { align: "center" })
+    pdf.setFont("helvetica", "normal")
+    pdf.setFontSize(10)
+    pdf.text(`Mesec: ${monthName} ${year}.`, 105, 22, { align: "center" })
+
+    pdf.setTextColor(51, 65, 85)
+    pdf.setFont("helvetica", "bold")
+    pdf.setFontSize(11)
+    pdf.text(`Broj realizovanih porudzbina: ${orders.length}`, 14, 40)
+    pdf.text(`Ukupan promet: ${totalRevenue.toFixed(2)}`, 14, 47)
+
+    const tableRows = Array.from(trafficByProduct.values())
+      .sort((first, second) =>
+        first.facility.localeCompare(second.facility) ||
+        first.product.localeCompare(second.product)
+      )
+      .map(item => [
+        item.facility,
+        item.product,
+        item.quantity,
+        item.revenue.toFixed(2)
+      ])
+
+    autoTable(pdf, {
+      startY: 54,
+      head: [["Objekat", "Proizvod", "Prodata kolicina", "Promet"]],
+      body: tableRows.length > 0
+        ? tableRows
+        : [["-", "Nema realizovanog prometa za izabrani mesec", "-", "0.00"]],
+      theme: "grid",
+      styles: {
+        font: "helvetica",
+        fontSize: 10,
+        textColor: [51, 65, 85],
+        lineColor: [219, 228, 238],
+        lineWidth: 0.2,
+        cellPadding: 4
+      },
+      headStyles: {
+        fillColor: [15, 118, 110],
+        textColor: [255, 255, 255],
+        fontStyle: "bold"
+      },
+      alternateRowStyles: {
+        fillColor: [240, 253, 250]
+      },
+      foot: [["", "", "Ukupno", totalRevenue.toFixed(2)]],
+      footStyles: {
+        fillColor: [204, 251, 241],
+        textColor: [17, 94, 89],
+        fontStyle: "bold"
+      }
+    })
+
+    pdf.save(`promet-opreme-${month + 1}-${year}.pdf`)
 
   }
 }

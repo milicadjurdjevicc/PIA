@@ -46,6 +46,10 @@ export class ReservationController{
 				return;
 			}
 
+			start.setMinutes(0, 0, 0);
+			duration = Math.floor(duration);
+
+
 			await ReservationModel.insertOne({
 				...reservation,
 				date: start,

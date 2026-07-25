@@ -14,7 +14,7 @@ export class UserController {
       let password = req.body.password;
       let type = req.body.type;
 
-      let user = await UserModel.findOne({ username: username, password: password, type: type})
+      let user = await UserModel.findOne({ username: username, password: password, type: type, approved: true})
       res.json(user);
     }
     catch(err){
@@ -110,7 +110,7 @@ export class UserController {
       await UserModel.deleteOne({username: username})
 
       //izbrisati sve porudzbine koje nisu preuzete
-      await OrderModel.deleteMany({user: username, status: { $ne: "preuzeto" } })
+      await OrderModel.deleteMany({user: username, status: { $ne: "isporuceno" } })
 
       //izbrisati sve aktivne oglase ciji je vlasnik ovaj korisnik
       await AdModel.deleteMany({owner: username, active: true})

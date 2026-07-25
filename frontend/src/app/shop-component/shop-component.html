@@ -239,7 +239,7 @@
                             <span
                                 class="order-status"
                                 [class.order-status--accepted]="order.status === 'prihvaceno'"
-                                [class.order-status--completed]="order.status === 'preuzeto'"
+                                [class.order-status--completed]="order.status === 'isporuceno'"
                                 [class.order-status--cancelled]="order.status === 'otkazano'"
                             >
                                 {{ order.status }}
@@ -273,9 +273,9 @@
                                     <button type="button" (click)="update_order_status(order, 'prihvaceno')">Prihvati</button>
                                 }
                                 @if (order.status === "prihvaceno") {
-                                    <button type="button" (click)="update_order_status(order, 'preuzeto')">Završi</button>
+                                    <button type="button" (click)="update_order_status(order, 'isporuceno')">Završi</button>
                                 }
-                                @if (order.status != "preuzeto" && order.status != "otkazano") {
+                                @if (order.status != "isporuceno" && order.status != "otkazano") {
                                     <button type="button" class="danger-button" (click)="update_order_status(order, 'otkazano')">Otkaži</button>
                                 }
                             </div>

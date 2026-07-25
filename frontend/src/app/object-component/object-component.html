@@ -94,7 +94,7 @@
     <section class="comments-section">
         <h2>Komentari</h2>
         <div class="comments-list">
-            @for (comment of object!.comments; track $index) {
+            @for (comment of comments; track $index) {
                 <article class="comment" [class.my-comment]="comment.username === user.username">
                     <strong>{{ comment.username }}</strong>
                     <p>{{ comment.text }}</p>
