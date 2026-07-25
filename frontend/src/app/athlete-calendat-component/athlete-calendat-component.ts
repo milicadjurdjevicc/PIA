@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -10,26 +10,20 @@ import { Resource } from '../models/resource';
 import { Trainer } from '../models/trainer';
 import { FacilityService } from '../services/facility-service';
 
-type SlotState = 'free' | 'busy' | 'selected';
-
-interface CalendarDay {
-  label: string;
-  dateLabel: string;
-  date: Date;
-}
-
-interface SelectedSlot {
-  dayIndex: number;
-  hour: number;
-}
+import { FullCalendarModule, FullCalendarComponent } from '@fullcalendar/angular';
+import { CalendarOptions } from '@fullcalendar/core';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import interactionPlugin from '@fullcalendar/interaction';
 
 @Component({
   selector: 'app-athlete-calendat-component',
-  imports: [FormsModule],
+  imports: [FormsModule, FullCalendarModule],
   templateUrl: './athlete-calendat-component.html',
   styleUrl: './athlete-calendat-component.css',
 })
 export class AthleteCalendatComponent implements OnInit {
+
+  @ViewChild('calendar') calendarComponent!: FullCalendarComponent;
 
   router = inject(Router)
   reservationService = inject(ReservationService)
@@ -37,11 +31,7 @@ export class AthleteCalendatComponent implements OnInit {
   facilittyService = inject(FacilityService)
 
   object: Facility | null = null
-  week_start = this.getWeekStart(new Date())
-  days: CalendarDay[] = []
-  hours: number[] = []
   selected_resource = new Resource()
-  selected_slot: SelectedSlot | null = null
   resources: Facility['resources'] = []
   selected_resource_index = 0
   reservations: Reservation[] = []
@@ -53,134 +43,213 @@ export class AthleteCalendatComponent implements OnInit {
   sports: string[] = []
   trainer: Trainer | null = null
 
-  private occupiedSlots = new Set<string>()
+  selected_date = new Date()
+
+  calendarOptions: CalendarOptions = {
+    initialView: 'timeGridWeek',
+
+    plugins: [
+      timeGridPlugin,
+      interactionPlugin
+    ],
+
+    locale: 'sr',
+    firstDay: 1,
+
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: ''
+    },
+
+    slotMinTime: '00:00:00',
+    slotMaxTime: '24:00:00',
+    slotDuration: '01:00:00',
+
+    allDaySlot: false,
+    height: 'auto',
+    selectable: true,
+
+    selectAllow: (selectInfo) => {
+      let now = new Date()
+      if (selectInfo.start < now) {
+        return false
+      }
+      return !this.reservations.some(r => {
+        const start = new Date(r.date);
+
+        const end = new Date(
+          start.getTime() +
+          Number(r.duration) * 60 * 60 * 1000
+        );
+
+        return (
+          selectInfo.start < end &&
+          selectInfo.end > start
+        );
+      });
+    },
+
+    select: (info) => {
+      this.selectSlot(info);
+    },
+
+    events: []
+  };
 
   async ngOnInit() {
-    this.object = JSON.parse(localStorage.getItem('object') || 'null')
-    if (!this.object) {
-      this.router.navigate([''])
-      return
-    }
+    this.trainer = JSON.parse(localStorage.getItem('trainer') || 'null');
 
-    this.trainer = JSON.parse(localStorage.getItem('trainer') || 'null')
+    if (this.trainer) {
+      this.object = await firstValueFrom(
+        this.facilittyService.find(this.trainer.facility_pib)
+      );
 
-    let sports = await firstValueFrom(this.stService.getSports())
-    for (let s of sports){
-      this.sports.push(s.name)
-    }
+      this.selected_resource =
+        this.object.resources.find(
+          r => r.name === this.trainer!.court!.name
+        ) ?? new Resource();
+    } else {
+      this.object = JSON.parse(
+        localStorage.getItem('object') || 'null'
+      );
 
-    this.resources = this.object.resources ?? []
-
-    //dohvati filtere i filtriraj resurse
-    const filters = JSON.parse(localStorage.getItem('filters') || '{}')
-
-    if (filters.sport) {
-      this.resources = this.resources.filter(r => r.sports.includes(filters.sport))
-    }
-    if (filters.type) {
-      if (filters.type === 'open') {
-        this.resources = this.resources.filter(r => r.open === true)
-      } else if (filters.type === 'closed') {
-        this.resources = this.resources.filter(r => r.open === false)
+      if (!this.object) {
+        this.router.navigate(['']);
+        return;
       }
-    }
-    if (filters.free) {}
 
-    this.selected_resource_index = 0
-    this.selected_resource = this.resources[this.selected_resource_index] ?? null
-    if (this.trainer){
-      this.object = await firstValueFrom(this.facilittyService.find(this.trainer.facility_pib))
-      console.log(this.object)
-      this.selected_resource = this.object.resources.find(r => r.name === this.trainer!.court!.name) !
+      this.resources = this.object.resources ?? [];
 
-    }
-    this.hours = this.buildHours()
-    this.refreshWeek()
-    await this.loadReservations()
-  }
+      const filters = JSON.parse(
+        localStorage.getItem('filters') || '{}'
+      );
 
-  previousWeek() {
-    this.week_start = this.addDays(this.week_start, -7)
-    this.refreshWeek()
-    this.clearSelection()
-  }
+      if (filters.sport) {
+        this.resources = this.resources.filter(
+          r => r.sports.includes(filters.sport)
+        );
+      }
 
-  nextWeek() {
-    this.week_start = this.addDays(this.week_start, 7)
-    this.refreshWeek()
-    this.clearSelection()
-  }
+      if (filters.type === 'open') {
+        this.resources = this.resources.filter(r => r.open === true);
+      } else if (filters.type === 'closed') {
+        this.resources = this.resources.filter(r => r.open === false);
+      }
 
-  selectSlot(dayIndex: number, hour: number) {
-    if (this.slotState(dayIndex, hour) !== 'free') {
-      return
+      this.selected_resource = this.resources[0] ?? new Resource();
+
+      const sports = await firstValueFrom(
+        this.stService.getSports()
+      );
+
+      this.sports = sports.map(s => s.name);
     }
 
-    this.selected_slot = { dayIndex, hour }
-    this.form_msg = ''
+    this.calendarOptions = {
+      ...this.calendarOptions,
+
+      slotMinTime:
+        `${this.object.working_hours[0]
+          .toString()
+          .padStart(2, '0')}:00:00`,
+
+      slotMaxTime:
+        `${(this.object.working_hours[1])
+          .toString()
+          .padStart(2, '0')}:00:00`
+    };
+
+    await this.loadReservations();
+  }
+
+  async loadReservations() {
+    this.reservations = await firstValueFrom(this.reservationService.getForFacilityAndCourt(
+      this.selected_resource.facility,
+      this.selected_resource.name
+    )
+    );
+
+    const events = this.reservations.map(r => {
+      const start = new Date(r.date);
+
+      return {
+        //ovde se menja sta ce da se prikazuje
+        id: r._id,
+        title: r.sport,
+        start,
+        end: new Date(
+          start.getTime() +
+          Number(r.duration) * 60 * 60 * 1000
+        ),
+        editable: false
+      };
+    });
+
+    this.calendarOptions = {
+      ...this.calendarOptions,
+      events: events
+    };
   }
 
   async previousResource() {
+
     if (!this.resources.length) {
-      return
+      return;
     }
 
-    this.selected_resource_index = (this.selected_resource_index - 1 + this.resources.length) % this.resources.length
-    this.selected_resource = this.resources[this.selected_resource_index] ?? null
-    await this.loadReservations()
+    this.selected_resource_index = (this.selected_resource_index - 1 + this.resources.length) % this.resources.length;
+
+    this.selected_resource =
+      this.resources[this.selected_resource_index];
+
+    await this.loadReservations();
   }
 
   async nextResource() {
+
     if (!this.resources.length) {
-      return
+      return;
     }
 
-    this.selected_resource_index = (this.selected_resource_index + 1) % this.resources.length
-    this.selected_resource = this.resources[this.selected_resource_index] ?? null
-    await this.loadReservations()
-  }
+    this.selected_resource_index =
+      (this.selected_resource_index + 1)
+      % this.resources.length;
 
-  slotState(dayIndex: number, hour: number): SlotState {
-    if (this.selected_slot?.dayIndex === dayIndex && this.selected_slot.hour === hour) {
-      return 'selected'
-    }
+    this.selected_resource =
+      this.resources[this.selected_resource_index];
 
-    if (this.isBusy(dayIndex, hour)) {
-      return 'busy'
-    }
-
-    return 'free'
-  }
-
-  isBusy(dayIndex: number, hour: number) {
-    return this.occupiedSlots.has(this.slotKey(this.days[dayIndex].date, hour))
-  }
-
-  get currentRangeLabel() {
-    const end = this.addDays(this.week_start, 6)
-    return `${this.formatDateRange(this.week_start)} - ${this.formatDateRange(end)}.`
+    await this.loadReservations();
   }
 
   get selectedReservationDateLabel() {
-    const date = this.getSelectedDateTime()
-    return date ? this.formatDetailedDate(date) : ''
+    return this.selected_date
+      ? this.formatDetailedDate(this.selected_date)
+      : '';
   }
 
   get selectedReservationTimeLabel() {
-    return this.selected_slot ? `${this.selected_slot.hour.toString().padStart(2, '0')}:00` : ''
+    return this.selected_date
+      ? this.selected_date.toLocaleTimeString('sr-RS', {
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+      : '';
   }
 
   get maxSelectableDuration() {
-    if (!this.selected_slot) {
-      return 1
+    if (!this.selected_date) {
+      return 1;
     }
 
-    const endHour = this.object?.working_hours?.[1] ?? 22
-    return Math.max(1, endHour - this.selected_slot.hour + 1)
+    const endHour = this.object?.working_hours?.[1] ?? 22;
+    const selectedHour = this.selected_date.getHours();
+
+    return Math.max(1, endHour - selectedHour);
   }
 
   async submitReservation() {
-    if (!this.object || !this.selected_slot || !this.selected_resource) {
+    if (!this.object || !this.selected_date || !this.selected_resource) {
       this.form_msg = 'Izaberite slobodan termin i resurs.'
       return
     }
@@ -192,7 +261,7 @@ export class AthleteCalendatComponent implements OnInit {
     }
 
     let sport = this.reservation_sport.trim()
-    if (this.trainer){
+    if (this.trainer) {
       sport = this.trainer.specialization
     }
     if (!sport) {
@@ -202,11 +271,14 @@ export class AthleteCalendatComponent implements OnInit {
 
     this.reservation_duration = Math.min(Math.max(1, Math.floor(this.reservation_duration || 1)), this.maxSelectableDuration)
 
-    const date = this.getSelectedDateTime()
+    const date = this.selected_date;
+
     if (!date) {
-      this.form_msg = 'Izaberite termin na tabeli.'
-      return
+      this.form_msg = 'Izaberite termin na kalendaru.';
+      return;
     }
+
+    date.setMinutes(0, 0, 0);
 
     this.submitting = true
     this.form_msg = ''
@@ -224,10 +296,10 @@ export class AthleteCalendatComponent implements OnInit {
         trainer: null,
       }
 
-      if (this.trainer){
+      if (this.trainer) {
         new_reservation.trainer = this.trainer
         new_reservation.type = 'training'
-        new_reservation.status=  ""
+        new_reservation.status = ""
       }
 
       const response = await firstValueFrom(this.reservationService.reserve(new_reservation))
@@ -250,92 +322,21 @@ export class AthleteCalendatComponent implements OnInit {
     }
   }
 
-  private refreshWeek() {
-    this.days = Array.from({ length: 7 }, (_, dayIndex) => {
-      const date = this.addDays(this.week_start, dayIndex)
-      return {
-        label: ['PON', 'UTO', 'SRI', 'CET', 'PET', 'SUB', 'NED'][dayIndex],
-        dateLabel: this.formatShortDate(date),
-        date,
-      }
-    })
-    this.rebuildOccupiedSlots()
-  }
+  selectSlot(info: any) {
 
-  private clearSelection() {
-    this.selected_slot = null
-    this.form_msg = ''
-  }
+    this.selected_date = new Date(info.start);
 
-  private buildHours() {
-    const startHour = this.object?.working_hours?.[0] ?? 8
-    const endHour = this.object?.working_hours?.[1] ?? 22
-    const normalizedStart = Math.max(0, Math.min(23, Math.floor(startHour)))
-    const normalizedEnd = Math.max(normalizedStart, Math.min(23, Math.floor(endHour)))
+    this.reservation_duration =
+      (info.end.getTime() - info.start.getTime())
+      / (1000 * 60 * 60);
 
-    return Array.from({ length: normalizedEnd - normalizedStart + 1 }, (_, index) => normalizedStart + index)
-  }
-
-  private async loadReservations() {
-    if (!this.object || !this.selected_resource) {
-      this.reservations = []
-      this.occupiedSlots = new Set<string>()
-      this.clearSelection()
-      return
-    }
-
-    this.reservations = await firstValueFrom(this.reservationService.getForFacilityAndCourt(this.object.pib, this.selected_resource.name)) ?? []
-    this.rebuildOccupiedSlots()
-    this.clearSelection()
-  }
-
-  private rebuildOccupiedSlots() {
-    const occupied = new Set<string>()
-
-    for (const reservation of this.reservations) {
-      const start = new Date(reservation.date)
-      const duration = Math.max(1, Number(reservation.duration) || 1)
-
-      for (let offset = 0; offset < duration; offset++) {
-        const slotDate = new Date(start)
-        slotDate.setHours(slotDate.getHours() + offset)
-        occupied.add(this.slotKey(slotDate, slotDate.getHours()))
-      }
-    }
-
-    this.occupiedSlots = occupied
-  }
-
-  private slotKey(date: Date, hour: number) {
-    return `${this.formatDateKey(date)}-${hour}`
-  }
-
-  private formatDateKey(date: Date) {
-    const year = date.getFullYear()
-    const month = `${date.getMonth() + 1}`.padStart(2, '0')
-    const day = `${date.getDate()}`.padStart(2, '0')
-    return `${year}-${month}-${day}`
-  }
-
-  private getWeekStart(date: Date) {
-    const weekStart = new Date(date)
-    const day = weekStart.getDay()
-    const diff = day === 0 ? -6 : 1 - day
-    weekStart.setDate(weekStart.getDate() + diff)
-    weekStart.setHours(0, 0, 0, 0)
-    return weekStart
+    this.form_msg = '';
   }
 
   private addDays(date: Date, days: number) {
     const nextDate = new Date(date)
     nextDate.setDate(nextDate.getDate() + days)
     return nextDate
-  }
-
-  private formatShortDate(date: Date) {
-    const day = date.getDate().toString().padStart(2, '0')
-    const month = this.monthNamesShort[date.getMonth()]
-    return `${day}. ${month}`
   }
 
   private formatDateRange(date: Date) {
@@ -349,21 +350,6 @@ export class AthleteCalendatComponent implements OnInit {
     const day = date.getDate().toString().padStart(2, '0')
     const month = this.monthNamesLong[date.getMonth()]
     return `${weekday}, ${day}. ${month} ${date.getFullYear()}`
-  }
-
-  private getSelectedDateTime() {
-    if (!this.selected_slot) {
-      return null
-    }
-
-    const day = this.days[this.selected_slot.dayIndex]
-    if (!day) {
-      return null
-    }
-
-    const date = new Date(day.date)
-    date.setHours(this.selected_slot.hour, 0, 0, 0)
-    return date
   }
 
   private readonly monthNamesShort = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec']

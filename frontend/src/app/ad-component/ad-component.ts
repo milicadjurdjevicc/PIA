@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { Ad } from '../models/ad';
 import { AdService } from '../services/ad-service';
 import { firstValueFrom } from 'rxjs';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -66,12 +65,12 @@ export class AdComponent implements OnInit {
   }
 
   format_start_to_end(ad: Ad): string {
-    const start = new Date(ad.date);
+    let start = new Date(ad.date);
 
-    const end = new Date(start);
+    let end = new Date(start);
     end.setHours(end.getHours() + ad.duration);
 
-    const formatDateTime = (date: Date): string => {
+    let formatDateTime = (date: Date): string => {
       return date.toLocaleString("sr-RS", {
         day: "2-digit",
         month: "2-digit",
@@ -87,7 +86,6 @@ export class AdComponent implements OnInit {
 
   async close(ad: Ad){
     ad.active = false
-    console.log("zatvaram")
     await firstValueFrom(this.adService.update(ad))
     this.ads = await firstValueFrom(this.adService.getAds())
   }
@@ -106,9 +104,9 @@ export class AdComponent implements OnInit {
     this.selected_ad = ad
   }
 
-  is_applied(ad: Ad){
+  is_appliable(ad: Ad){
     let applications = ad.applicants.filter(a=>a.user === this.user!.username)
-    return applications.length == 0
+    return applications.length == 0 && ad.active && ad.remaining_number > 0
   }
 
   async accept(applicant: string){

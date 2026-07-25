@@ -42,9 +42,6 @@ export class TrainigComponent implements OnInit {
     this.user = null;
   }
 
-  confirm_booking(){
-  }
-
   book_trainer(trainer: Trainer){
     this.booking_trainer = trainer
     localStorage.setItem("trainer", JSON.stringify(trainer))

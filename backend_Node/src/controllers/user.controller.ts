@@ -6,119 +6,138 @@ import FacilityModel from "../models/facility";
 import ReservationModel from "../models/reservation";
 
 export class UserController {
-  login = (req: express.Request, res: express.Response) => {
-    let username = req.body.username;
-    let password = req.body.password;
-    let type = req.body.type;
 
-    UserModel.findOne({ username: username, password: password, type: type})
-      .then((user) => {
-        res.json(user);
-      })
-      .catch((err) => console.log(err));
+  async login (req: express.Request, res: express.Response) {
+    try{
+
+      let username = req.body.username;
+      let password = req.body.password;
+      let type = req.body.type;
+
+      let user = await UserModel.findOne({ username: username, password: password, type: type})
+      res.json(user);
+    }
+    catch(err){
+      console.log(err);
+      res.json(null);
+    }
+    
   };
 
-  getUser = (req: express.Request, res: express.Response) => {
-    let username = req.body.username;
+  async getUser (req: express.Request, res: express.Response) {
+    try{
+      let username = req.body.username;
 
-    UserModel.findOne({ username: username})
-      .then((user) => {
+        let user = await UserModel.findOne({ username: username})
         res.json(user);
-      })
-      .catch((err) => console.log(err));
+    }
+    catch(err){
+      console.log(err);
+      res.json(null);
+    }
   };
 
-  getUserByEmail = (req: express.Request, res: express.Response) => {
-    let email = req.body.email;
-
-    UserModel.findOne({ email: email})
-      .then((user) => {
-        res.json(user);
-      })
-      .catch((err) => console.log(err));
+  async getUserByEmail (req: express.Request, res: express.Response) {
+    try{
+      let email = req.body.email;
+      let user = await UserModel.findOne({ email: email})
+      res.json(user);
+    }
+    catch(err){
+      console.log(err);
+      res.json(null);
+    }
   };
 
-  register = (req: express.Request, res: express.Response) => {
-
-    let user = req.body;
-    user.approved = false;
-
-    UserModel.insertOne(user).then((ok)=>res.json("Success")).catch((err)=>{
-      console.log(err)
-      res.json("ERROR")
-    })
-
-
+  async register (req: express.Request, res: express.Response) {
+    try {
+      let user = req.body;
+      user.approved = false;
+      await UserModel.insertOne(user);
+      res.json("Success");
+    } catch (err) {
+      console.log(err);
+      res.json("ERROR");
+    }
   }
 
-  updateUser = (req: express.Request, res: express.Response) => {
-    let user = req.body;
-    UserModel.updateOne({username: user.username}, user).then((ok)=>res.json("Success")).catch((err)=>{console.log(err); res.json("ERROR")})
-
+  async updateUser (req: express.Request, res: express.Response) {
+    try {
+      let user = req.body;
+      await UserModel.updateOne({username: user.username}, user);
+      res.json("Success");
+    } catch (err) {
+      console.log(err);
+      res.json("ERROR");
+    }
   }
 
-  getUnapprovedUsers = (req: express.Request, res: express.Response) => {
-    UserModel.find({approved: false}).then((users)=>res.json(users)).catch((err)=>{console.log(err); res.json("ERROR")})  
+  async getUnapprovedUsers (req: express.Request, res: express.Response) {
+    try {
+      let users = await UserModel.find({approved: false});
+      res.json(users);
+    } catch (err) {
+      console.log(err);
+      res.json("ERROR");
+    }
   }
 
-  approveUser = (req: express.Request, res: express.Response) => {
-    let username = req.body.username;
-    UserModel.updateOne({username: username}, {approved: true}).then((ok)=>res.json("Success")).catch((err)=>{console.log(err); res.json("ERROR")})
+  async approveUser (req: express.Request, res: express.Response) {
+    try {
+      let username = req.body.username;
+      await UserModel.updateOne({username: username}, {approved: true});
+      res.json("Success");
+    } catch (err) {
+      console.log(err);
+      res.json("ERROR");
+    }
   }
 
-  getApprovedUsers = (req: express.Request, res: express.Response) => {
-    UserModel.find({approved: true}).then((users)=>res.json(users)).catch((err)=>{console.log(err); res.json("ERROR")}) 
+  async getApprovedUsers (req: express.Request, res: express.Response) {
+    try {
+      let users = await UserModel.find({approved: true});
+      res.json(users);
+    } catch (err) {
+      console.log(err);
+      res.json("ERROR");
+    }
   }
 
-  deleteUser = (req: express.Request, res: express.Response) => {
-    let username = req.body.username
-    UserModel.deleteOne({username: username}).then((ok) => res.json(ok)).catch((err)=>{
-      console.log(err)
-      res.json(err)
-    })
+  async deleteUser (req: express.Request, res: express.Response) {
+    try {
+      let username = req.body.username;
 
-    //TODO dodatno lancano izbrisati sve u bazi sto nema smisla da postoji bez izbrisanog korisnika
+      await UserModel.deleteOne({username: username})
 
-    //izbrisati sve porudzbine koje nisu preuzete
-    OrderModel.deleteMany({user: username, status: { $ne: "preuzeto" } }).then((ok)=>{}).catch((err)=>{
-      console.log(err)
-    })
+      //izbrisati sve porudzbine koje nisu preuzete
+      await OrderModel.deleteMany({user: username, status: { $ne: "preuzeto" } })
 
-    //izbrisati sve aktivne oglase ciji je vlasnik ovaj korisnik
-    AdModel.deleteMany({owner: username, active: true}).then((ok)=>{}).catch((err)=>{
-      console.log(err)
-    })
+      //izbrisati sve aktivne oglase ciji je vlasnik ovaj korisnik
+      await AdModel.deleteMany({owner: username, active: true})
 
-    //azurirati sve aktivne oglase na koje je prijavljen ovaj korisnik
-    AdModel.updateMany({ "applicants.username": username }, 
-      {$pull: {applicants: { username: username }}}).then((ok)=>{}).catch((err)=>{
-        console.log(err)
-    })
+      //azurirati sve aktivne oglase na koje je prijavljen ovaj korisnik
+      await AdModel.updateMany({ "applicants.username": username, active: true }, 
+        {$pull: {applicants: { username: username }}})
 
-    //izbrisati sve komentare i svidjanja ovog korisnika??
-    FacilityModel.updateMany({"comments.username": username}, 
-      {$pull: {comments: {username: username}}}).then((ok)=>{}).catch((err)=>{
-        console.log(err)
-    })
+        //izbrisati sve komentare i svidjanja ovog korisnika??
+      await FacilityModel.updateMany({"comments.username": username}, 
+        {$pull: {comments: {username: username}}})
 
-    FacilityModel.updateMany({"likes.username": username}, 
-      {$pull: {likes: {username: username}}}).then((ok)=>{}).catch((err)=>{
-        console.log(err)
-    })
+      await FacilityModel.updateMany({"likes.username": username}, 
+        {$pull: {likes: {username: username}}})
 
-    FacilityModel.updateMany({employee1: username}, {employee1: ""}).then((ok)=>{}).catch((err)=>{
-        console.log(err)
-    })
+      await FacilityModel.updateMany({employee1: username}, {employee1: ""})
 
-    FacilityModel.updateMany({employee2: username}, {employee2: ""}).then((ok)=>{}).catch((err)=>{
-        console.log(err)
-    })
+      await FacilityModel.updateMany({employee2: username}, {employee2: ""})
 
+      //izbrisati sve rezervacije ovog korisnika koje se nisu desile
+      await ReservationModel.deleteMany({user: username, date: { $gt: new Date() }})
 
-    //izbrisati sve rezervacije ovog korisnika koje se nisu desile
-    ReservationModel.deleteMany({user: username, date: { $gt: new Date() }}).then((ok)=>{}).catch((err)=>{
-        console.log(err)
-    })
+    }
+    catch (err) {
+      console.log(err);
+      res.json("ERROR");
+    }
   }
 
 }

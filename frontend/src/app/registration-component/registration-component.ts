@@ -68,17 +68,13 @@ export class RegistrationComponent implements OnInit{
   generate_avatar() {
     this.avatar = true;
 
-    let old = this.image_preview
-
     let randomSeed = Math.random().toString(36).substring(2);
-    console.log(randomSeed)
 
     let avatar = createAvatar(avataaars, {
       seed: randomSeed
     });
 
     this.image_preview = avatar.toDataUri();
-    console.log(this.image_preview === old)
     this.user.image = this.image_preview;
   }
 
@@ -105,8 +101,6 @@ export class RegistrationComponent implements OnInit{
     });
 
     this.user.image = imageBase64;
-    console.log("image ", this.user.image);
-
   }
 
   async register() {
@@ -140,7 +134,6 @@ export class RegistrationComponent implements OnInit{
     //ako nema slike, dodaj default
     if (this.image_preview == null){
       await this.load_default_image();
-      console.log('image ', this.user.image)
     }
 
     this.user.favorite_sports = this.selected_sports;
@@ -156,9 +149,6 @@ export class RegistrationComponent implements OnInit{
 
       if (this.object.pib >= 10**9 || this.object.pib < 10**8){
         this.msg = "PIB mora biti devetocifreni broj koji ne pocinje sa 0"
-        console.log(10**8)
-        console.log(this.object.pib)
-        console.log(10**9)
         return
       }
 
@@ -250,7 +240,6 @@ export class RegistrationComponent implements OnInit{
         this.msg = "Mozete izabrati maksimalno 5 sportova";
       }
 
-      console.log(this.selected_sports);
   }
 
 

@@ -101,7 +101,6 @@ export class ProfileComponent implements OnInit {
     }
 
     this.reservations = await firstValueFrom(this.reservationService.getForUser(this.user.username))
-    console.log(this.reservations)
 
     this.orders = await firstValueFrom(this.catalogService.getOrders())
     this.orders = this.orders.filter(o=>o.user === this.user!.username)
@@ -193,10 +192,8 @@ export class ProfileComponent implements OnInit {
       const object = JSON.parse(text);
       this.new_object = object
 
-      console.log(object);
-
     } catch (err) {
-      console.log("JSON fajl nije validan", err);
+      this.msg = "Selektovani fajl nije validan JSON";
     }
   }
 
@@ -215,7 +212,6 @@ export class ProfileComponent implements OnInit {
     this.avatar = true;
 
     let randomSeed = Math.random().toString(36).substring(2);
-    console.log(randomSeed)
 
     let avatar = createAvatar(avataaars, {
       seed: randomSeed
@@ -291,7 +287,6 @@ export class ProfileComponent implements OnInit {
 
   async get_object_city(pib: number) {
     let object = await firstValueFrom(this.facilityService.find(pib))
-    // console.log(object.city)
     return object.city
   }
 
@@ -389,8 +384,6 @@ export class ProfileComponent implements OnInit {
       }
     }
 
-    console.log("counts: ", counts);
-
     this.barChartData = {
       labels: Object.keys(counts),
       datasets: [
@@ -479,9 +472,7 @@ export class ProfileComponent implements OnInit {
     autoTable(pdf, { startY: 35, head: [ ["Teren", "Rezervisano sati", "Popunjenost"]],
       body: Object.entries(occupancy).map(
         ([court, data]) => {
-          console.log(data.total)
           const percentage = (data.reserved / data.total) * 100;
-          console.log(percentage)
           return [ court, data.reserved, percentage.toFixed(2) + "%" ];
         }
       )

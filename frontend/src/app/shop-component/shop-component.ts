@@ -60,13 +60,10 @@ export class ShopComponent implements OnInit {
       if (from <= now && to >= now){
         let promoted_products = this.products.filter(pr => pr.sport.includes(p.sport) && pr.facility === p.facility)
         for (let pr of promoted_products){
-          console.log("petlja po proizvodima")
           if (p.discount_type === "absolute"){
-            console.log("apsolutan")
             pr.discounted_price = Math.max(pr.price -  p.discount, 0)
           }
           else{
-            console.log("procentualan")
             pr.discounted_price -= pr.price * p.discount / 100
           }
         }
@@ -147,7 +144,6 @@ export class ShopComponent implements OnInit {
       return
     }
 
-    console.log(this.facilities, " ", this.new_product.facility_name)
     this.new_product.facility = this.facilities.find(f=>f.name === this.new_product.facility_name)!.pib
     this.new_product.sport = this.selected_sports
     this.new_product.picture = this.image_preview || ""

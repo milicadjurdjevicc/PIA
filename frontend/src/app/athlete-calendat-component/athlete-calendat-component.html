@@ -1,5 +1,5 @@
 <section class="calendar-shell">
-	<div class="calendar-header">
+	<!-- <div class="calendar-header">
 		<button type="button" class="nav-button" (click)="previousWeek()">&#8249; Prethodna nedelja</button>
 
 		<div class="range-label">
@@ -7,7 +7,7 @@
 		</div>
 
 		<button type="button" class="nav-button" (click)="nextWeek()">Sledeća nedelja &#8250;</button>
-	</div>
+	</div> -->
 
 	@if (resources.length > 0) {
 		<div class="resource-row">
@@ -30,41 +30,9 @@
 		</div>
 	}
 
-	<div class="calendar-grid calendar-grid--header">
-		<div class="corner-cell"></div>
 
-		@for (day of days; track day.dateLabel) {
-			<div class="day-header">
-				<div class="day-name">{{ day.label }}</div>
-				<div class="day-date">{{ day.dateLabel }}</div>
-			</div>
-		}
-	</div>
+    <full-calendar #calendar [options]="calendarOptions"></full-calendar>
 
-	<div class="calendar-grid calendar-grid--body">
-		@for (hour of hours; track hour) {
-			<div class="time-label">{{ hour.toString().padStart(2, '0') }}:00</div>
-
-			@for (day of days; track day.dateLabel; let dayIndex = $index) {
-				<button
-					type="button"
-					class="slot"
-					[class.slot--free]="slotState(dayIndex, hour) === 'free'"
-					[class.slot--busy]="slotState(dayIndex, hour) === 'busy'"
-					[class.slot--selected]="slotState(dayIndex, hour) === 'selected'"
-					(click)="selectSlot(dayIndex, hour)"
-					[disabled]="slotState(dayIndex, hour) !== 'free'"
-					[attr.aria-label]="day.label + ' ' + hour + ':00'"
-				></button>
-			}
-		}
-	</div>
-
-	<div class="legend">
-		<span class="legend-item"><i class="legend-box legend-box--free"></i> Slobodno</span>
-		<span class="legend-item"><i class="legend-box legend-box--busy"></i> Zauzeto</span>
-		<span class="legend-item"><i class="legend-box legend-box--selected"></i> Vaš izbor</span>
-	</div>
 
     <form class="reservation-form" (ngSubmit)="submitReservation()">
         <div class="reservation-form__header">

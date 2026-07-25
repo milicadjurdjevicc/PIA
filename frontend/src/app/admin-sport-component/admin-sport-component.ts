@@ -86,8 +86,6 @@ export class AdminSportComponent implements OnInit{
       return
     }
     let court = courts[0]
-    console.log(court.sports)
-    console.log(this.new_trainer.specialization)
 
     if (!court.sports.includes(this.new_trainer.specialization)){
       this.trainer_msg = "Sala ne podrzava izabrani sport"
@@ -106,7 +104,6 @@ export class AdminSportComponent implements OnInit{
 
     //ime trenera mora biti jedinstveno
     let existing_trainer = await firstValueFrom(this.stService.existTrainer(this.new_trainer.name))
-    // console.log(existing_trainer)
     if (existing_trainer != null){
       this.trainer_msg = "Ime trenera mora biti jedinstveno"
       return 
@@ -158,7 +155,6 @@ export class AdminSportComponent implements OnInit{
 
   select_trainer(trainer: Trainer){
     this.selected_trainer = trainer
-    // this.ngOnInit()
   }
 
 }

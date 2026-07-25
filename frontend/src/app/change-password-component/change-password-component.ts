@@ -27,7 +27,6 @@ export class ChangePasswordComponent implements OnInit {
     const current_time = new Date().getTime();
     const time_difference = current_time - this.timestamp;
     const minutes_difference = time_difference / (1000 * 60);
-    console.log("Minutes difference:", minutes_difference);
     if (minutes_difference > 30) {
       this.msg = "Isteklo je vreme vazenja zahteva za menjanjem lozinke"
       this.valid = false;
@@ -73,7 +72,8 @@ export class ChangePasswordComponent implements OnInit {
     this.user!.password = this.new_password;
     let res = await firstValueFrom(this.userService.update_user(this.user!))
     if (res === "Success") {
-      this.msg = "Uspesno ste promenili lozinku!";
+      alert("Uspesno ste promenili lozinku!");
+      this.router.navigate(['/login']);
     }
     else {
       this.msg = "Doslo je do greske!";

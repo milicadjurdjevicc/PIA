@@ -16,6 +16,7 @@ export class AdController{
             res.json(ads)
         }
         catch(error){
+            console.log(error)
             res.status(500).json("GRESKA")
         }
     }
@@ -26,6 +27,7 @@ export class AdController{
             res.json("USPESNO")
         }
         catch(error){
+            console.log(error)
             res.status(500).json("GRESKA")
         }
     }
@@ -33,10 +35,10 @@ export class AdController{
     async update(req: express.Request, res: express.Response){
         try{
             await AdModel.updateOne({ _id: req.body._id }, { $set: req.body })
-            console.log(req.body)
             res.json("USPESNO")
         }
         catch(error){
+            console.log(error)
             res.status(500).json("GRESKA")
         }
     }

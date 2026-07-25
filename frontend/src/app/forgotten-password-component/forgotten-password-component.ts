@@ -37,11 +37,7 @@ export class ForgottenPasswordComponent implements OnInit{
       return;
     }
 
-    let timestamp = new Date().getTime();
-    localStorage.setItem("forgottenPasswordTimestamp", JSON.stringify(timestamp));
-    this.sent = true;
-
-    if (this.email != "") {
+    if (this.email !== "") {
       this.user = await firstValueFrom(this.userService.get_user_by_email(this.email))
       if (this.user) localStorage.setItem("forgottenPasswordUser", JSON.stringify(this.user));
       else{
@@ -58,6 +54,14 @@ export class ForgottenPasswordComponent implements OnInit{
       }
     }
 
+    let timestamp = new Date().getTime();
+    localStorage.setItem("forgottenPasswordTimestamp", JSON.stringify(timestamp));
+    this.sent = true;
+
+  }
+
+  edit(){
+    this.router.navigate(["/change-password"])
   }
 
 }

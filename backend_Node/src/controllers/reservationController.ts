@@ -3,42 +3,39 @@ import ReservationModel from "../models/reservation";
 
 export class ReservationController{
 
-	getByFacilityAndCourt = (req: express.Request, res: express.Response) => {
-		const facility = req.body.facility;
-		const court = req.body.court;
+	async getByFacilityAndCourt (req: express.Request, res: express.Response) {
+		try{
+			const facility = req.body.facility;
+			const court = req.body.court;
 
-		ReservationModel.find({ "facility.pib": facility, court: court })
-			.then((reservations) => res.json(reservations))
-			.catch((err) => {
-				console.log(err);
-				res.json([]);
-			});
+			let reservations = await ReservationModel.find({ "facility.pib": facility, court: court })
+			res.json(reservations)
+
+		}
+		catch(err){
+			console.log(err);
+			res.json([]);
+		}
 	}
 
-	reserve = async (req: express.Request, res: express.Response) => {
+	async reserve (req: express.Request, res: express.Response){
 		try {
-			const reservation = req.body;
-            console.log(reservation)
-			const start = new Date(reservation.date);
+			let reservation = req.body;
+			let start = new Date(reservation.date);
 
-			if (isNaN(start.getTime())) {
-				res.json("Neispravan termin");
-				return;
-			}
-
-			const duration = Math.max(1, Number(reservation.duration) || 0);
-			const end = new Date(start);
+			let duration = reservation.duration;
+			let end = new Date(start);
 			end.setHours(end.getHours() + duration);
 
-			const existingReservations = await ReservationModel.find({
+			let existingReservations = await ReservationModel.find({
 				"facility.pib": reservation.facility?.pib,
 				court: reservation.court,
 			});
 
-			const conflict = existingReservations.some((existing) => {
-				const existingStart = new Date(existing.date!.getTime());
-				const existingDuration = Math.max(1, Number(existing.duration) || 0);
-				const existingEnd = new Date(existingStart);
+			let conflict = existingReservations.some((existing) => {
+				let existingStart = new Date(existing.date!.getTime());
+				let existingDuration = Math.max(1, Number(existing.duration) || 0);
+				let existingEnd = new Date(existingStart);
 				existingEnd.setHours(existingEnd.getHours() + existingDuration);
 
 				return start < existingEnd && end > existingStart;

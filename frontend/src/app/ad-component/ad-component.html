@@ -33,7 +33,7 @@ AKTIVNI OGLASI:
                 <td><button (click) = "close(ad)">Zatvori</button></td>
                 <td><button (click) = "details(ad)">Detalji</button></td>
             }
-            @else if (is_applied(ad)){
+            @else if (is_appliable(ad)){
                 <td><button (click) = "apply(ad)">Prijavi se</button></td>
             }
         </tr>

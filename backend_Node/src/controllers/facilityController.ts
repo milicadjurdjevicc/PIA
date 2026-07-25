@@ -5,45 +5,51 @@ import ResourcetModel from "../models/resource";
 export class facilityController{
 
     //getAll vraca samo odobrene
-    getAll = (req: express.Request, res: express.Response) => {
-        FacilitytModel.find({approved: true}).then(
-            (ok) => res.json(ok)
-        ).catch((err)=>{
-            console.log(err)
+    async getAll (req: express.Request, res: express.Response){
+        try{
+            let facilities = await FacilitytModel.find({approved: true})
+            res.json(facilities)
+        }
+        catch (error) {
+            console.log(error)
             res.json(null)
-        })
+        }
     }
 
-    getUnapproved = (req: express.Request, res: express.Response) => {
-        FacilitytModel.find({approved: false}).then(
-            (ok) => res.json(ok)
-        ).catch((err)=>{
+   async  getUnapproved (req: express.Request, res: express.Response) {
+        try{
+            let facilities = await FacilitytModel.find({approved: false})
+            res.json(facilities)
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
+        }
     }
 
-    update = (req: express.Request, res: express.Response) => {
-        let facility = req.body
-        FacilitytModel.updateOne({pib: facility.pib}, facility).then(
-            (ok) => {
-                res.json("Success")
-            }
-        ).catch((err)=>{
+    async update (req: express.Request, res: express.Response) {
+        try{
+            let facility = req.body
+            await FacilitytModel.updateOne({pib: facility.pib}, facility)
+            res.json("Success")
+        }
+        catch(err){
             console.log(err)
             res.json("Failure")
-        })
+        }
     }
 
     //provera da li postoji
-    existing = (req: express.Request, res: express.Response) => {
-        let pib = req.body.pib
-        FacilitytModel.findOne({pib: pib}).then((ok)=>{
-            res.json(ok)
-        }).catch((err)=>{
+    async existing (req: express.Request, res: express.Response) {
+        try{
+            let pib = req.body.pib
+            let facility = await FacilitytModel.findOne({pib: pib})
+            res.json(facility)
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
+        }
     }
 
     async insert (req: express.Request, res: express.Response) {
@@ -127,26 +133,30 @@ export class facilityController{
         }
     }
 
-    getByMB =  (req: express.Request, res: express.Response) =>{
+    async getByMB (req: express.Request, res: express.Response){
 
-        FacilitytModel.findOne({mb: req.body.mb}).then((ok)=>{
-            res.json(ok)
-        }).catch((err)=>{
+        try{
+            let facility = await FacilitytModel.findOne({mb: req.body.mb})
+            res.json(facility)
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
+        }
 
     }
 
-    getForEmployee = (req: express.Request, res: express.Response) =>{
+    async getForEmployee (req: express.Request, res: express.Response){
 
-        let username = req.body.username
-        FacilitytModel.find({$or: [{ employee1: username },{ employee2: username }]}).then((ok)=>{
-            res.json(ok)
-        }).catch((err)=>{
+        try{
+            let username = req.body.username
+            let facilities = await FacilitytModel.find({$or: [{ employee1: username },{ employee2: username }]})
+            res.json(facilities)
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
+        }
         
     }
 
@@ -179,9 +189,8 @@ export class facilityController{
             //dodavanje slika u galeriju objekta
 
             //dodavanje sportova resursa u sports objekta
-            console.log
             let f = await FacilitytModel.findOne({pib: req.body.facility})
-            console.log(f)
+            
             for (let s of req.body.sports){
                 if (!f!.sports){
                     s.sports = []

@@ -37,7 +37,6 @@ export class AdminObjectComponent implements OnInit{
   async approve(facility: Facility){
     facility.approved = true
     await firstValueFrom(this.facilityService.update(facility))
-    console.log(facility)
     this.ngOnInit()
   }
 

@@ -26,7 +26,6 @@ export class ReservationComponent implements OnInit {
       return 
     }
     this.reservations = await firstValueFrom(this.reservationService.getForEmployee(this.user.username))
-    console.log(this.reservations)
     this.reservations = this.reservations.filter(r => r.type == "reservation")
   }
 

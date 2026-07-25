@@ -45,6 +45,7 @@ export class ObjectComponent implements OnInit {
   async ngOnInit(){
     this.user = JSON.parse(localStorage.getItem('user') || 'null');
     this.object = JSON.parse(localStorage.getItem('object')||'null');
+    localStorage.removeItem('trainer');
     
     if (this.object){
       this.object = await firstValueFrom(this.facilityService.find(this.object.pib))
@@ -76,7 +77,6 @@ export class ObjectComponent implements OnInit {
     let numOfReservations = reservations.length
     if (numOfReservations > 0) this.can_like = true
     let numOfComments = this.object!.comments.filter(c=>c.username === this.user!.username).length
-    console.log(numOfReservations, " ", numOfComments)
     if (numOfReservations > numOfComments) this.can_comment = true
     
     this.comments = this.object!.comments.sort((a,b)=>new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -100,7 +100,6 @@ export class ObjectComponent implements OnInit {
 
   async save_resource(){
     if (this.new_resource.name === "" || this.new_resource.type === "" || this.new_resource.description === ""){
-      console.log(this.new_resource)
       this.msg = "Sva polja za element su obavezna"
       return
     }
@@ -128,11 +127,8 @@ export class ObjectComponent implements OnInit {
 
   ngAfterViewInit() {
     if (!this.user || this.user.type != "athlete") return
-    console.log(this.object!.location)
     let lat = parseFloat(this.object!.location[0])
     let lon = parseFloat(this.object!.location[1])
-    console.log(lat)
-    console.log(lon)
     const map = L.map('map').setView(
       [lat, lon],
       16

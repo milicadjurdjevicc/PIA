@@ -4,69 +4,95 @@ import TrainerModel from "../models/trainer";
 
 export class TrainerSportController{
 
-    insertSport =  (req: express.Request, res: express.Response) => {
-        let sport = req.body
-        SportModel.insertOne(sport).then((ok)=>res.json("Success")).catch((err)=>{
+    async insertSport (req: express.Request, res: express.Response) {
+        try{
+            let sport = req.body
+            await SportModel.insertOne(sport)
+            res.json("Success")
+        }
+        catch(err){
             console.log(err)
             res.json("ERROR")
-        })
+        }
     }
 
-    getSports = (req: express.Request, res: express.Response) => {
-        SportModel.find().then((ok)=>res.json(ok)).catch((err)=>{
+    async getSports (req: express.Request, res: express.Response) {
+        try{
+            let sports = await SportModel.find()
+            res.json(sports)
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
-
-    }
-
-    insertTrainer = (req: express.Request, res: express.Response) => {
-
-        let trainer = req.body
-        TrainerModel.insertOne(trainer).then((ok)=>res.json(ok)).catch((err)=>{
-            console.log(err)
-            res.json(null)
-        })
+        }
 
     }
 
-    updateTrainer = (req: express.Request, res: express.Response) => {
-
-        let trainer = req.body
-        TrainerModel.updateOne({name: trainer.name, facility: trainer.faciity}, trainer).then((ok)=>res.json(ok)).catch((err)=>{
+    async insertTrainer (req: express.Request, res: express.Response) {
+        try{
+            let trainer = req.body
+            await TrainerModel.insertOne(trainer)
+            res.json("Success")
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
+        }
 
     }
 
-    getTrainers = (req: express.Request, res: express.Response) => {
-
-        TrainerModel.find().then((ok)=>res.json(ok)).catch((err)=>{
+    async updateTrainer (req: express.Request, res: express.Response) {
+        try{
+            let trainer = req.body
+            await TrainerModel.updateOne({name: trainer.name, facility: trainer.facility}, trainer)
+            res.json("Success")
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
+        }
+
+    }
+
+    async getTrainers (req: express.Request, res: express.Response) {
+
+        try{
+            let trainers = await TrainerModel.find()
+            res.json(trainers)
+        }
+        catch(err){
+            console.log(err)
+            res.json(null)
+        }
 
     }
 
 
-    getActiveTrainers = (req: express.Request, res: express.Response) => {
+    async getActiveTrainers (req: express.Request, res: express.Response) {
 
-        TrainerModel.find({active: true}).then((ok)=>res.json(ok)).catch((err)=>{
+        try{
+            let trainers = await TrainerModel.find({active: true})
+            res.json(trainers)
+        }
+        catch(err){
             console.log(err)
             res.json(null)
-        })
+        }
+
 
     }
 
-    existTrainer = (req: express.Request, res: express.Response) => {
+    async existTrainer (req: express.Request, res: express.Response){
 
-        let name = req.body.name
-
-        TrainerModel.findOne({name: name}).then((ok)=>res.json(ok)).catch((err)=>{
+        try{
+            let name = req.body.name
+            let trainer = await TrainerModel.findOne({name: name})
+            res.json(trainer)
+        }
+        catch(err) {
             console.log(err)
             res.json(null)
-        })
+        }
 
     }
 }

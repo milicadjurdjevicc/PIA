@@ -34,7 +34,6 @@ export class catalogController{
         try{
             await ProductModel.deleteMany({valid_to: {$lt: new Date()}})
             let promotions = await PromotionModel.find()
-            console.log(promotions)
             res.json(promotions)
         }
         catch (error) {

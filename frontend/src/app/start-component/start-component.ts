@@ -83,7 +83,6 @@ export class StartComponent implements OnInit{
     else{
       this.selected_cities.push(city)
     }
-    console.log(this.selected_cities)
   }
 
   async search(){
@@ -140,7 +139,7 @@ export class StartComponent implements OnInit{
     this.sorting[index] *= -1
   }
 
-  private async filterFacilitiesWithFreeSlotsToday(facilities: Facility[]) {
+  async filterFacilitiesWithFreeSlotsToday(facilities: Facility[]) {
     const today = new Date()
     const todayKey = this.formatDateKey(today)
 
@@ -162,13 +161,11 @@ export class StartComponent implements OnInit{
     return filtered.filter((facility): facility is Facility => facility !== null)
   }
 
-  private resourceHasFreeSlotToday(reservations: Reservation[], facility: Facility, todayKey: string) {
-    const workingStart = facility.working_hours?.[0] ?? 8
-    const workingEnd = facility.working_hours?.[1] ?? 22
-    const normalizedStart = Math.max(0, Math.min(23, Math.floor(workingStart)))
-    const normalizedEnd = Math.max(normalizedStart, Math.min(23, Math.floor(workingEnd)))
+  resourceHasFreeSlotToday(reservations: Reservation[], facility: Facility, todayKey: string) {
+    const workingStart = facility.working_hours[0]
+    const workingEnd = facility.working_hours[1]
 
-    for (let hour = normalizedStart; hour <= normalizedEnd; hour++) {
+    for (let hour = workingStart; hour <= workingEnd; hour++) {
       const slotTaken = reservations.some((reservation) => this.slotOccupiesHour(reservation, todayKey, hour))
       if (!slotTaken) {
         return true
@@ -178,7 +175,7 @@ export class StartComponent implements OnInit{
     return false
   }
 
-  private slotOccupiesHour(reservation: Reservation, todayKey: string, hour: number) {
+  slotOccupiesHour(reservation: Reservation, todayKey: string, hour: number) {
     const start = new Date(reservation.date)
     if (this.formatDateKey(start) !== todayKey) {
       return false
@@ -191,7 +188,7 @@ export class StartComponent implements OnInit{
     return hour >= reservationStartHour && hour < reservationEndHour
   }
 
-  private formatDateKey(date: Date) {
+  formatDateKey(date: Date) {
     const year = date.getFullYear()
     const month = `${date.getMonth() + 1}`.padStart(2, '0')
     const day = `${date.getDate()}`.padStart(2, '0')
